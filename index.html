@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v327</title>
+<title>YES CRM · v328</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -1503,7 +1503,9 @@ function panelVerif(f){const op=V['pn_va']?' open':'',a=f.va,col=s=>s>=80?'#2e8b
  <p class='m' style='font-size:12px;margin:6px 0 0'>L’analyse se fait entièrement dans votre navigateur (aucun service payant, rien n’est envoyé à un tiers). Les scans sont lus par reconnaissance de texte, moins fiable : confirmez toujours à l’œil. Conformité : ne conservez que les pièces prévues par le décret n° 2015-1437.</p></details>`}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='vaF')return;const f=F();if(!f||!t.files.length)return;const fl=[...t.files];t.value='';if(!S.cats.some(x=>x.n==='Dossier locataire'))S.cats.push({n:'Dossier locataire',t:'p'});window.__impAuto=1;try{await importFiles(fl,'Dossier locataire',f.id)}catch(er){}window.__impAuto=0;V['pn_va']=1;render()});
 /* ===== v327 : préparation de facture pour la comptabilité (dossier de vente) ===== */
-function facData(f){const c=f.calc||{},b=f.bid?bBy(f.bid):null,expl=!!(f.cpay||c.pay),pay=f.cpay||c.pay||'ven',ttc=num(c.hon)||num(f.chon)||num(f.mhon)||0,ht=ttc/1.2,tva=ttc-ht,P=num(f.prix),
+/* honoraires retenus : ceux du compromis s'ils sont saisis, sinon ceux du dossier, sinon ceux du mandat */
+function honF(f){return num(f.chon)||num((f.calc||{}).hon)||num(f.mhon)||0}
+function facData(f){const c=f.calc||{},b=f.bid?bBy(f.bid):null,expl=!!(f.cpay||c.pay),pay=f.cpay||c.pay||'ven',ttc=honF(f),ht=ttc/1.2,tva=ttc-ht,P=num(f.prix),
  sell=partyC(f,'vids'),buy=partyC(f,'aids'),cl=pay==='acq'?buy:sell,ot=pay==='acq'?sell:buy,L=lgDates(f),ac=L&&L.find(x=>x[0]==='acte'),nt=(S.not||[]).find(n=>n.id===f.notaire),
  sig=f.sigNot||(ac?ac[2]:''),mand=f.mandat||(b&&b.mandat)||'',adr=f.bien||(b&&b.adr)||'',neg=f.neg||(b&&(b.neg||b.by))||((S.set||{}).me)||'',
  pl=x=>{const o=[nom(x)||'—'];if(x.type==='pm'&&x.siret)o.push('SIRET '+x.siret);return o.join(' · ')};
@@ -4558,7 +4560,7 @@ document.addEventListener('change',e=>{if(e.target&&['bart','barz'].includes(e.t
 const cmN=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const cmSame=(a,b)=>{a=cmN(a);b=cmN(b);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a))};
 const cmRate=P=>P>=160000?70:P>=80000?60:50;
-function cmCalc(f,D){D=D||S;const c=f.calc||{},m=f.cm||{},P=num(f.prix),H=num(c.hon),b=(D.b||[]).find(x=>x.id===f.bid),me=String((D.set&&D.set.me)||'').trim();
+function cmCalc(f,D){D=D||S;const c=f.calc||{},m=f.cm||{},P=num(f.prix),H=honF(f),b=(D.b||[]).find(x=>x.id===f.bid),me=String((D.set&&D.set.me)||'').trim();
  const en=m.en?m.en:((b&&b.neg)||me),so=m.so?m.so:me,ht=H/1.2,tx=cmRate(P),pool=ht*tx/100,same=cmSame(en,so),part=same?pool:pool/2;
  return {P,H,ht,tx,pool,ag:ht-pool,en,so,same,part,fd:m.fd||'',pd:m.pd||'',st:m.pd?'Payé':m.fd?'Facturé':(f.etape==='Terminé'?'À facturer':'En cours')}}
 function cmNames(){const s=new Set();const me=String((S.set&&S.set.me)||'').trim();if(me)s.add(me);(S.b||[]).forEach(b=>{if(b.neg)s.add(b.neg)});S.f.forEach(f=>{const m=f.cm||{};if(m.en)s.add(m.en);if(m.so)s.add(m.so)});return [...s]}
