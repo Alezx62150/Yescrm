@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v332</title>
+<title>YES CRM · v333</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4175,7 +4175,7 @@ async function pbGo(){const b=bCur();if(!b||PBS.busy)return;const fb=PBS.fb!==fa
  if(ig&&!pbNb(b)){toast('Instagram demande au moins une photo');return}
  if(!confirm('Publier maintenant sur '+[fb?'Facebook':'',ig?'Instagram':''].filter(Boolean).join(' et ')+' (page YES Immobilier) ?'))return;
  PBS.busy=true;PBS.msg='Préparation des photos…';render();const paths=[];
- try{const urls=[];for(const j of await pbBlobs(b)){const p=window.__UID+'/pub/p-'+uid()+uid()+'.jpg';const r=await SB.storage.from('espaces').upload(p,j,{contentType:'image/jpeg',upsert:false});if(r.error)throw r.error;paths.push(p);urls.push(espUrl(p))}
+ try{const urls=[];for(const j of await pbBlobs(b)){const p=(window.__REAL||window.__UID)+'/pub/p-'+uid()+uid()+'.jpg';const r=await SB.storage.from('espaces').upload(p,j,{contentType:'image/jpeg',upsert:false});if(r.error)throw r.error;paths.push(p);urls.push(espUrl(p))}
   if(ig&&!urls.length)throw new Error('Aucune photo exploitable');
   PBS.msg='Envoi vers Facebook / Instagram…';render();
   const ss=await SB.auth.getSession(),tk=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
@@ -4204,7 +4204,7 @@ async function pbProg(){const b=bCur();if(!b||PBP.busy)return;const fb=PBS.fb!==
  const txt=((b.fb||'').trim()||bFbTxt(b)).trim();if(!txt){toast('Le texte est vide');return}
  if(ig&&!pbNb(b)){toast('Instagram demande au moins une photo');return}
  PBP.busy=true;render();const paths=[];
- try{for(const j of await pbBlobs(b)){const p=window.__UID+'/pub/prog-'+uid()+uid()+'.jpg';const r=await SB.storage.from('espaces').upload(p,j,{contentType:'image/jpeg',upsert:false});if(r.error)throw r.error;paths.push(p)}
+ try{for(const j of await pbBlobs(b)){const p=(window.__REAL||window.__UID)+'/pub/prog-'+uid()+uid()+'.jpg';const r=await SB.storage.from('espaces').upload(p,j,{contentType:'image/jpeg',upsert:false});if(r.error)throw r.error;paths.push(p)}
   if(ig&&!paths.length)throw new Error('Aucune photo exploitable');
   const r=await SB.from('crm_publications').insert({auteur:String((S.set&&S.set.me)||''),bien:b.adr||b.ref||'',message:txt,images:paths,fb,ig,quand:w.toISOString()});if(r.error)throw r.error;
   toast('Publication programmée le '+w.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}));PBS.when=''}
@@ -4557,7 +4557,7 @@ async function visShow(fid,blob,nm){try{
   toast('Préparation du document…');
   if(!(blob instanceof Blob))blob=new Blob([blob],{type:'application/pdf'});
   if(blob.size>25*1024*1024){toast('Document trop lourd (25 Mo maximum).');return}
-  const p=window.__UID+'/visio/'+uid()+uid()+'.pdf',r=await SB.storage.from('espaces').upload(p,blob,{contentType:'application/pdf',upsert:false});if(r.error)throw r.error;
+  const p=(window.__REAL||window.__UID)+'/visio/'+uid()+uid()+'.pdf',r=await SB.storage.from('espaces').upload(p,blob,{contentType:'application/pdf',upsert:false});if(r.error)throw r.error;
   VS.paths.push(p);const url=SB.storage.from('espaces').getPublicUrl(p).data.publicUrl;
   const vw=document.getElementById('visview');if(!vw)return;visList(fid,false);
   if(VS.vw){try{VS.vw.stop()}catch(e){}}
