@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v337</title>
+<title>YES CRM · v338</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2314,20 +2314,31 @@ function bAccTab(b){const a=b.acc=b.acc||{},c=acCalc(b),sel=a.ph||(b.ph||[]).sli
 <div style='display:flex;gap:6px;flex-wrap:wrap'><button type='button' data-a='acRun' data-id='prv'>👁 Aperçu</button><button type='button' class='p' data-a='acRun' data-id='prt'>🖨️ Imprimer</button><button type='button' data-a='acRun' data-id='pdf'>⬇ PDF</button><button type='button' data-a='acRun' data-id='docx'>⬇ Word</button></div></div>`}
 function acLive(c){return c.an?`<b>Loyers annuels :</b> ${eur(c.an)} · <b>Rentabilité brute :</b> ${c.brut||'—'}${c.cout?` · <b>brute sur coût total :</b> ${c.brutc}`:''} · <b>nette de charges :</b> ${c.netr}`:'Rentabilité : renseignez le prix et les loyers.'}
 async function acDoc(b){const a=b.acc||{},c=acCalc(b),ids=(a.ph||(b.ph||[]).slice(0,4)).filter(i=>(b.ph||[]).includes(i)).slice(0,4);let imgs=[];
- for(const id of ids){try{const bl=await fget('bp_'+id)||await fget(id);if(bl){const du=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl instanceof Blob?bl:new Blob([bl]))}),im=await imgSize(du);imgs.push(`<img src="${du}" data-w="${im.w}" data-h="${im.h}" style="width:250px" alt="Photo du bien">`)}}catch(e){}}
+ for(const id of ids){try{const bl=await fget('bp_'+id)||await fget(id);if(bl){const du=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl instanceof Blob?bl:new Blob([bl]))});imgs.push(du)}}catch(e){}}
+ const col=imgs.length?await acCollage(imgs):null;
  const adr=a.adr||b.adr||'',ville=(String(adr).match(/\b\d{5}\s+(.+)$/)||[])[1]||'',e=n=>n?eur(n):'',pc=(n,s)=>n?s:'';
  const car=[['Type de bien',b.type],['Adresse',adr],['Surface',b.surf?b.surf+' m²':''],['Nombre de lots',(b.lt||[]).length||b.lots],['Année de construction',b.annee],['DPE',b.dpe?b.dpe+(b.dpev?' ('+b.dpev+' kWh/m²/an)':''):''],['Chauffage',b.chauf],['Copropriété',b.cop==='o'?'Oui':b.cop==='n'?'Non':'']];
  const fin=[['Prix d’achat',e(c.P)],['Frais de notaire ('+c.nt+' %)',e(Math.round(c.fnot))],['Travaux à prévoir',e(c.tr)],['Coût total de l’opération',e(Math.round(c.cout))]];
  const ex=[['Loyers annuels',e(c.an)],['Vacance locative ('+c.va+' %)',c.va?'− '+e(Math.round(c.an-c.eff)):''],['Charges de copropriété',e(c.cp)],['Taxe foncière',e(c.tf)],['Assurance propriétaire',e(c.pno)],['Gestion locative ('+c.ge+' %)',c.ge?e(Math.round(c.eff*c.ge/100)):''],['Revenu net annuel',e(Math.round(c.net))]];
  const lots=c.L.length?`<h3>Les lots</h3><table><tr><td><b>Lot</b></td><td><b>Surface</b></td><td><b>Loyer mensuel</b></td></tr>${c.L.map(l=>`<tr><td>${esc(l.n||'Lot')}</td><td>${l.s?esc(l.s)+' m²':''}</td><td>${eur(num(l.loyer))}</td></tr>`).join('')}</table>`:'';
  return `<h1 style='text-align:center'>${esc(b.titre||[b.type,ville].filter(Boolean).join(' à ')||'Fiche accompagnement')}</h1><p style='text-align:center'>Fiche d’accompagnement investisseur${a.client?' – '+esc(a.client):''} · Réf. ${esc(b.ref||'')}</p>
-${imgs.length?`<p style='text-align:center'>${imgs.slice(0,2).join(' ')}</p>${imgs.length>2?`<p style='text-align:center'>${imgs.slice(2).join(' ')}</p>`:''}`:''}
+${col?`<p style='text-align:center'><img src="${col.u}" data-w="${col.w}" data-h="${col.h}" style="width:640px" alt="Photos du bien"></p>`:''}
 <h3>Le bien</h3>${bdRows(car)}${lots}
 <h3>Budget de l’opération</h3>${bdRows(fin)}
 <h3>Revenus et charges annuels</h3>${bdRows(ex)}
 <h3>Rentabilité</h3>${bdRows([['Rentabilité brute (loyers ÷ prix)',c.brut],['Rentabilité brute sur coût total',c.brutc],['Rentabilité nette de charges',c.netr],['Revenu net mensuel moyen',c.net?c.cash+' €':'']])}
 ${a.note?`<h3>Notre analyse</h3><p>${esc(a.note).replace(/\n/g,'<br>')}</p>`:''}
 <p style='font-size:9pt'>Document non contractuel, établi d’après les informations transmises par le vendeur et des hypothèses de calcul à valider. Il ne constitue pas un conseil fiscal ou financier.</p>`}
+/* v338 : photos de la fiche accompagnement assemblées en une planche (mêmes proportions, espacement régulier) */
+async function acCollage(dus){const ims=(await Promise.all(dus.map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u})))).filter(Boolean).slice(0,4);if(!ims.length)return null;
+ const W=1800,g=18,n=ims.length;let H,cells;
+ if(n===1){H=Math.round(W*10/16);cells=[[0,0,W,H]]}
+ else if(n===2){const cw=(W-g)/2;H=Math.round(cw*3/4);cells=[[0,0,cw,H],[cw+g,0,cw,H]]}
+ else if(n===3){H=Math.round(W*0.5);const lw=Math.round(W*0.6),rw=W-lw-g,rh=(H-g)/2;cells=[[0,0,lw,H],[lw+g,0,rw,rh],[lw+g,rh+g,rw,rh]]}
+ else{const cw=(W-g)/2,ch=Math.round(cw*2/3);H=ch*2+g;cells=[[0,0,cw,ch],[cw+g,0,cw,ch],[0,ch+g,cw,ch],[cw+g,ch+g,cw,ch]]}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';
+ ims.forEach((im,k)=>{const [cx,cy,cw,ch]=cells[k],s=Math.max(cw/im.width,ch/im.height),sw=cw/s,sh=ch/s;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,cx,cy,cw,ch)});
+ return {u:c.toDataURL('image/jpeg',.86),w:W,h:H}}
 async function acRun(op){const b=bCur();if(!b)return;const h=await acDoc(b),t='Fiche accompagnement – '+(b.adr||b.ref||'bien'),it=[{t,h}];if(op==='prv'||op==='prt')prtDocs(it,t,op==='prt');else exportDocs(it,op)}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ac){const b=bCur();if(!b)return;b.acc=b.acc||{};b.acc[t.dataset.ac]=t.value;save();const L=document.getElementById('acLive');if(L)L.innerHTML=acLive(acCalc(b))}});
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
@@ -7055,19 +7066,19 @@ async function mkPdf(l){
    lines.push(ln);
    lines.forEach((ln,k)=>{
     while(ln.w.length&&!ln.w[ln.w.length-1].t.trim()){ln.tw-=ln.w.pop().tw}
-    const lh=Math.max(base,...ln.w.map(t=>t.z))*1.4;
+    const imH=Math.max(0,...ln.w.filter(t=>t.img).map(t=>t.ih)),lh=imH?imH+12:Math.max(base,...ln.w.map(t=>t.z))*1.4;
     if(y+lh>PH){doc.addPage();y=TOP}
-    y+=lh*.8;
+    y+=imH?imH+6:lh*.8;
     const x0=M+ml+(k===0?ti:0),w0=MW-ml-(k===0?ti:0);let x=x0,ex=0;const sps=ln.w.filter(t=>!t.t.trim()).length;
     if(b.al==='c')x=x0+(w0-ln.tw)/2;else if(b.al==='r')x=x0+w0-ln.tw;else if(b.al==='j'&&k<lines.length-1&&!ln.hb&&sps)ex=(w0-ln.tw)/sps;
     ln.w.forEach(t=>{
-     if(t.img){try{doc.addImage(t.img,/^data:image\/png/.test(t.img)?'PNG':'JPEG',x,y-t.ih+2,t.iw,t.ih)}catch(e){}x+=t.tw;return}
+     if(t.img){try{doc.addImage(t.img,/^data:image\/png/.test(t.img)?'PNG':'JPEG',x,y-t.ih,t.iw,t.ih)}catch(e){}x+=t.tw;return}
      fnt(t);const w=t.tw+(t.t.trim()?0:ex),col=t.c?hex(t.c):[0,0,0];
      if(t.bg){doc.setFillColor(...hex(t.bg));doc.rect(x,y-t.z*.85,w,t.z*1.15,'F')}
      doc.setTextColor(...col);doc.text(t.t,x,y);
      if((t.u||t.k)&&t.t.trim()){doc.setDrawColor(...col);doc.setLineWidth(.6);const yy=t.u?y+1.5:y-t.z*.3;doc.line(x,yy,x+w,yy)}
      x+=w});
-    y+=lh*.2});
+    y+=imH?6:lh*.2});
    y+=base*.4;
   });
  });
