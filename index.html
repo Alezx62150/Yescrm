@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v339</title>
+<title>YES CRM · v340</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -7433,7 +7433,7 @@ document.addEventListener('click',e=>{
  else if(a==='msgSend')msgSend()
  else if(a==='gOui'||a==='gNon'||a==='gRst'){const f=S.f.find(x=>x.id===id);if(f){if(a==='gRst')delete f.gestOn;else f.gestOn=a==='gOui'?'oui':'non';save();render()}}
  else if(a==='gAll'){V.gestAll=!V.gestAll;render()}
- else if(a==='hdOk'||a==='hdNo'){const f=S.f.find(x=>x.id===id);if(f){if(f.mode==='l'){if(a==='hdOk')f.lhok=isoT();else delete f.lhok}else{f.calc=f.calc||{};if(a==='hdOk'){f.calc.hok=true;if(!f.calc.hdate)f.calc.hdate=isoT()}else f.calc.hok=false}save();render()}}
+ else if(a==='hdOk'||a==='hdNo'){const f=S.f.find(x=>x.id===id);if(f){if(f.mode==='l'){if(a==='hdOk')f.lhok=isoT();else delete f.lhok}else{f.calc=f.calc||{};if(a==='hdOk'){f.calc.hok=true;f.calc.hdate=isoT()}else{f.calc.hok=false;f.calc.hdate=''}}save();render()}}
  else if(a==='ivYes'||a==='ivNo')ivAns(id,a==='ivYes')
  else if(a==='pushOn')pushOn()
  else if(a==='pushOff')pushOff()
