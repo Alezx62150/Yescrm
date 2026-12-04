@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v342</title>
+<title>YES CRM · v343</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -5033,7 +5033,7 @@ function tnGmail(k){const old=document.getElementById('tnov');if(old)old.remove(
  o.innerHTML=`<div style='background:var(--sf);border-radius:14px;max-width:760px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><h2 style='margin:0 0 4px'>📧 Pièce d’identité depuis Gmail</h2><p class='m' style='margin:0 0 10px'>Cherchez l’e-mail (nom, adresse…), choisissez-le, puis la pièce jointe : le CRM la lit et crée la fiche. Lecture seule.</p><div class='bar' style='margin:0'><input id='tgq' placeholder='Nom ou e-mail du candidat' style='flex:1;min-width:200px'><button class='p' id='tgs'>🔎 Chercher</button></div><p class='m' id='tgm' style='margin:8px 0'>Laissez vide pour voir les derniers e-mails avec pièce jointe.</p><div id='tgl'></div><div class='bar' style='margin:8px 0 0'><button id='tgx'>Fermer</button></div></div>`;
  document.body.appendChild(o);const q=id=>o.querySelector('#'+id);q('tgx').onclick=()=>o.remove();let M=[],A=[];
  const run=async()=>{if(!MC){q('tgm').textContent=mailErr({code:'capability_disabled'});return}const v=q('tgq').value.trim();q('tgs').disabled=true;q('tgl').innerHTML='';q('tgm').textContent='Recherche dans Gmail…';
-  try{const r=await MC.callTool('Gmail','search_threads',{query:(v?'('+v+') ':'')+'has:attachment newer_than:365d',pageSize:15,view:'THREAD_VIEW_METADATA_ONLY'},{cache:false}),pl=parse(r);M=[];((pl&&pl.threads)||[]).forEach(th=>(th.messages||[]).forEach(m=>{if(M.length<30)M.push({id:m.id,s:String(m.sender||''),d:m.date||'',t:String(m.subject||th.subject||m.snippet||th.snippet||'')})}))}catch(e){q('tgs').disabled=false;q('tgm').textContent=e&&e.code?mailErr(e):'Lecture de Gmail impossible. Réessayez.';return}
+  try{const r=await MC.callTool('Gmail','search_threads',{query:(v?'('+v+') ':'')+'has:attachment newer_than:365d',pageSize:15,view:'THREAD_VIEW_MINIMAL'},{cache:false}),pl=parse(r);M=[];((pl&&pl.threads)||[]).forEach(th=>(th.messages||[]).forEach(m=>{if(M.length<30)M.push({id:m.id,s:String(m.sender||''),d:m.date||'',t:String(m.subject||th.subject||m.snippet||th.snippet||'')})}))}catch(e){q('tgs').disabled=false;q('tgm').textContent=e&&e.code?mailErr(e):'Lecture de Gmail impossible. Réessayez.';return}
   q('tgs').disabled=false;if(!M.length){q('tgm').textContent='Aucun e-mail avec pièce jointe trouvé.';return}
   q('tgm').textContent=M.length+' e-mail'+(M.length>1?'s':'')+'. Cliquez sur celui qui contient la pièce.';
   q('tgl').innerHTML=M.map((m,i)=>`<div class='rw' style='gap:8px'><span style='flex:1;overflow-wrap:anywhere'><b>${esc(mWord(m.s))}</b><br><span class='m'>${esc(mWord(m.t))}${m.d?' · '+esc(new Date(m.d).toLocaleDateString('fr-FR')):''}</span></span><button data-i='${i}'>Choisir</button></div>`).join('');
