@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v350</title>
+<title>YES CRM · v351</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -183,7 +183,7 @@ body.appag .shell{padding-bottom:0}body.appag .ftr{display:none}</style><style i
 
 .ymt{background:#202a3f!important;border-color:#202a3f!important;color:#fff;position:relative;overflow:hidden;text-align:left;min-height:158px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:pointer}
 .ymt img{position:absolute;right:-4px;top:4px;width:108px;height:auto;pointer-events:none}.ymt .ymtt{position:relative;font-weight:600;font-size:16px;max-width:72%;line-height:1.25;color:#fff!important;display:block;max-width:62%}.ymt .ymts{position:relative;font-size:12.5px;color:#c0c8dc!important;max-width:80%;display:block}
-.nhg.nh5{grid-template-columns:repeat(5,minmax(0,1fr))}.nhg.nh6{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.nhg.nh6{grid-template-columns:repeat(2,minmax(0,1fr))}.nhg.nh6 .ymt{grid-column:1/-1;min-height:120px}}@media(max-width:1280px){.nhg.nh5{grid-template-columns:repeat(2,minmax(0,1fr))}.nhg.nh5 .ymt{grid-column:1/-1;min-height:120px}.ymt img{width:110px}}
+.nhg.nh7{grid-template-columns:repeat(3,minmax(0,1fr))}.nhg.nh7 .ymt{grid-column:1/-1;min-height:110px}@media(max-width:900px){.nhg.nh7{grid-template-columns:repeat(2,minmax(0,1fr))}}.nhg.nh5{grid-template-columns:repeat(5,minmax(0,1fr))}.nhg.nh6{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.nhg.nh6{grid-template-columns:repeat(2,minmax(0,1fr))}.nhg.nh6 .ymt{grid-column:1/-1;min-height:120px}}@media(max-width:1280px){.nhg.nh5{grid-template-columns:repeat(2,minmax(0,1fr))}.nhg.nh5 .ymt{grid-column:1/-1;min-height:120px}.ymt img{width:110px}}
 </style>
 <style id='nhcss'>
 .hic{width:17px;height:17px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:2px}
@@ -935,7 +935,7 @@ function vHome(){
  const h=new Date().getHours(),hi=h<18?'Bonjour':'Bonsoir',me=((S.set||{}).me||'').trim(),fn=me.split(/\s+/)[0],dt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const nhc=(a,ic,n,t,s)=>`<button type='button' class='nhc' data-a='${a}'><span class='nhi'>${nIc(ic,22)}</span><span class='nhn'>${n}</span><span class='nht'>${t}</span><span class='nhs'>${s}</span></button>`;
  return `<div class='nhtop'><div><h1 class='nhh'>${hi}${fn?' '+esc(fn):''}</h1><p class='nhd'>${esc(dt.charAt(0).toUpperCase()+dt.slice(1))}</p></div><div class='nhr'><div class='nhseg'><button type='button' data-a='mode' data-id='v' class='${V.mode==='l'?'':'on'}'>CRM Transaction</button><button type='button' data-a='mode' data-id='l' class='${V.mode==='l'?'on':''}'>CRM Location</button></div><span class='m' style='font-weight:600'>${me?esc(me):"<a data-a='settings' style='cursor:pointer;text-decoration:underline'>Indiquer mon nom</a>"}</span><button type='button' data-a='${window.__WEB?"logout":locked()?"secLock":"noLock"}' style='padding:6px 12px;font-weight:400'>⏻ Se déconnecter</button></div></div>${newsBox()}${esnBox()}${dgHomeBox()}${bkBanner()}
- ${meBox()}${ivBox()}${msgBox()}${evBox()}${todayBox()}${relBox()}<div class='nhg nh${MD()==='l'?5:6}'>${nhc('dossiers','folder',nf,MD()==='l'?'Dossiers de location':'Dossiers de vente','en cours')}${nhc('biens','bldg',nb,'Biens','fiche'+(nb>1?'s':''))}${nhc('contacts','card',nc,'Contacts','fiche'+(nc>1?'s':''))}${nhc('agenda','cal',na,'Agenda','rendez-vous à venir')}${MD()==='l'?'':nhc('dch','tools',(S.dch||[]).length,'Demande de chiffrage','à envoyer à Works')}<button type='button' class='nhc ymt' data-a='meth'><img src='methode-tile.webp' alt=''><span class='ymtt'>Notre façon de travailler</span><span class='ymts'>Chaque immeuble audité en 12 points</span></button></div>
+ ${meBox()}${ivBox()}${msgBox()}${evBox()}${todayBox()}${relBox()}<div class='nhg nh${MD()==='l'?5:7}'>${nhc('dossiers','folder',nf,MD()==='l'?'Dossiers de location':'Dossiers de vente','en cours')}${nhc('biens','bldg',nb,'Biens','fiche'+(nb>1?'s':''))}${nhc('contacts','card',nc,'Contacts','fiche'+(nc>1?'s':''))}${nhc('agenda','cal',na,'Agenda','rendez-vous à venir')}${MD()==='l'?'':nhc('dch','tools',(S.dch||[]).length,'Demande de chiffrage','à envoyer à Works')}${MD()==='l'?'':nhc('acHm','bldg',(S.b||[]).filter(x=>x.st==='Hors mandat'&&!x.arch).length,'Fiche accompagnement','bien hors mandat')}<button type='button' class='nhc ymt' data-a='meth'><img src='methode-tile.webp' alt=''><span class='ymtt'>Notre façon de travailler</span><span class='ymts'>Chaque immeuble audité en 12 points</span></button></div>
  ${MD()==='l'?'':objHome()}${MD()==='l'?gestSoon():honHome()}${agHome()}<div class='bar' style='margin-top:14px'>${locked()?"<button data-a='secLock'>🔒 Verrouiller</button>":''}<button data-a='modeloLink' title='Changer l’adresse ouverte par le lien Modelo'>🔗 Lien Modelo</button><button data-a='socLink' data-k='fb' title='Adresse de la page Facebook'>🔗 Facebook</button><button data-a='socLink' data-k='ig' title='Adresse du compte Instagram'>🔗 Instagram</button><button data-a='hektorLink' title='Changer l’adresse ouverte par le lien Hektor'>🔗 Lien Hektor</button></div>`}
 const AGS=['Signature du compromis / promesse de vente','Fin du délai de rétractation','Conditions suspensives de prêt','Obtention du prêt','Purge du droit de préemption','Remise des clés','Signature de l’acte définitif','Diagnostics à fournir'];
 const agRel=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(new Date().toDateString()))/864e5);return[n,n===0?'aujourd’hui':n===1?'demain':n>1?'dans '+n+' j':'il y a '+(-n)+' j']};
@@ -2262,7 +2262,7 @@ function mapInit(){const el=document.getElementById('mapc');if(!el)return;
  mpLocate()}
 
 /* --- Biens : fiche complète (phase mandat) --- */
-const BST=['Mandat','Sous offre','Compromis signé','Vendu','Mandat expiré','Retiré'];
+const BST=['Mandat','Sous offre','Compromis signé','Vendu','Mandat expiré','Retiré','Hors mandat'];
 const BTAGS=['Ascenseur','Balcon','Terrasse','Jardin','Cave','Garage','Parking','Piscine','Cheminée','Climatisation','Double vitrage','Interphone / digicode','Gardien','Fibre','Accès PMR','Meublé'];
 const BCH=['Gaz','Électrique','Fioul','Bois / granulés','Pompe à chaleur','Chauffage collectif','Autre'];
 const BDPE=['A','B','C','D','E','F','G','NC'];
@@ -7416,6 +7416,7 @@ document.addEventListener('click',e=>{
  else if(a==='bRdvX'){V.brdv='';render()}
  else if(a==='bNoop'){}
  else if(a==='bCpTxt'){bCp(el.dataset.t||'')}
+ else if(a==='acHm'){const b=bNew({st:'Hors mandat',titre:'Bien hors mandat'});V.btab='a';save();go('bien',b.id);toast('Bien hors mandat créé : complétez la fiche accompagnement.')}
  else if(a==='bVisGo'){V.brdv='';V.btab='v';V.pn_vi=true;V.pn_mt=true;V.pn_wk=true;go('bien',id)}
  else if(a==='dtab'){V.dtab=id;render()}
  else if(a==='rdPlay'){rdPlay()}
