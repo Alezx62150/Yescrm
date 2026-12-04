@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v348</title>
+<title>YES CRM · v349</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -362,6 +362,8 @@ async function conflict(){
  if(rl){SS.r(KEY);SS.r(DK);SS.r(VK);location.reload();return}
  const ow=await confirmDlg({title:'Écraser la version en ligne ?',text:'La version en ligne sera remplacée par celle de cet écran. Les modifications faites ailleurs seront perdues.',ok:'Écraser',danger:true,warn:true});
  if(ow){try{const r=await SB.from('crm_data').select('updated_at').eq('user_id',window.__UID).maybeSingle();window.__V=r.data?r.data.updated_at:null;window.__CONF=false;flush()}catch(e){sync('err')}}}
+async function imgSmall(du,max,q){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,(max||1600)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.72))}catch(e){res(du)}};im.onerror=()=>res(du);im.src=du})}
+async function shrinkS(){let n=0;try{for(const f of [...(S.f||[]),...(S.lib?[S.lib]:[])])for(const d of (f.d||[])){const h=d.h;if(typeof h!=='string'||h.length<150000)continue;let out='',pos=0,ch=0;for(;;){const a=h.indexOf('data:image/',pos);if(a<0)break;const b=h.indexOf(';base64,',a);if(b<0||b-a>30){out+=h.slice(pos,a+11);pos=a+11;continue}const ends=['"',"'",')'].map(c=>h.indexOf(c,b)).filter(i=>i>0),z=ends.length?Math.min(...ends):h.length,m=h.slice(a,z);out+=h.slice(pos,a);pos=z;if(m.length>150000){const s2=await imgSmall(m);if(s2.length<m.length){out+=s2;n++;ch=1;continue}}out+=m}out+=h.slice(pos);if(ch)d.h=out}}catch(e){}if(n){window.__sErr='';save();toast(n+' image'+(n>1?'s':'')+' allégée'+(n>1?'s':'')+' pour pouvoir enregistrer.')}return n}
 function sizeWho(){try{const mo=n=>(n/1048576).toFixed(1)+' Mo',K=[],B=[],walk=(o,pa,d)=>{if(o&&typeof o==='object'&&d<7){for(const k in o){const v=o[k];if(typeof v==='string'){if(v.length>150000)B.push([pa+'.'+k,v.length])}else walk(v,pa+'.'+k,d+1)}}};Object.keys(S).forEach(k=>{try{K.push([k,JSON.stringify(S[k]).length])}catch(e){}});walk(S,'S',0);K.sort((a,b)=>b[1]-a[1]);B.sort((a,b)=>b[1]-a[1]);window.__big={K,B};return 'Plus gros : '+K.slice(0,4).map(x=>x[0]+' '+mo(x[1])).join(', ')+(B.length?' | Fichiers intégrés : '+B.length+' ('+B.slice(0,3).map(x=>x[0].replace(/^S\./,'')+' '+mo(x[1])).join(', ')+')':'')}catch(e){return ''}}
 function flush(){
  clearTimeout(save.t);
@@ -373,8 +375,9 @@ function flush(){
    if(window.__V&&!(r.data&&r.data.length)){conflict();return}
    window.__V=(r.data&&r.data[0]&&r.data[0].updated_at)||now;SS.s(VK,window.__V);
    if(JSON.stringify(S)===snap){SS.r(DK);window.__drt=0}sync('ok')}
-  catch(e){window.__sErr=((e&&(e.message||e.details||e.code))||String(e))+' · '+(snap.length/1048576).toFixed(1)+' Mo';try{console.warn('sync',e)}catch(x){}sync('err');window.__sErr+=' · '+sizeWho();toast('Enregistrement en ligne impossible : '+window.__sErr);sync('err')}});return svP}
+  catch(e){window.__sErr=((e&&(e.message||e.details||e.code))||String(e))+' · '+(snap.length/1048576).toFixed(1)+' Mo';try{console.warn('sync',e)}catch(x){}sync('err');if(!window.__shr){window.__shr=1;shrinkS()}window.__sErr+=' · '+sizeWho();toast('Enregistrement en ligne impossible : '+window.__sErr);sync('err')}});return svP}
 setInterval(()=>{if(SS.g(DK)||window.__drt)flush()},30000);
+setTimeout(()=>{try{if(JSON.stringify(S).length>3e6)shrinkS()}catch(e){}},7000);
 if(window.__PUSH)setTimeout(save,300);
 addEventListener('pagehide',()=>{flush()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -5934,7 +5937,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 async function mandatFrom(file,html){try{return detectMandat(file?await pdfTextOf(file,3):strip(html||''))}catch(e){return ''}}
 async function importFiles(files,gc,fid){const f=fid?FF(fid):F(),g=gc||'Divers';if(!f)return;let mnum='';let n=0,mpdf=null;const bad=[];for(const file of files){try{const ext=file.name.split('.').pop().toLowerCase(),title=file.name.replace(/\.[^.]+$/,''),id=uid();let h='';
  if(ext==='pdf'){await fput(id,file);f.d.push({id,t:title,pdf:1,size:file.size,h:'',u:today(),cat:catTab(g),grp:g,code:'PDF',st:'Brouillon'});n++;if(catTab(g)==='m'&&!mnum)mnum=await mandatFrom(file,null);if(catTab(g)==='m'&&!mpdf)mpdf=file;continue}
- if(ext==='docx'){if(!window.mammoth)throw 0;h=(await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()})).value}else if(/^(png|jpe?g|gif|webp)$/.test(ext)){h='<p><img src="data:'+(file.type||'image/'+(ext==='jpg'?'jpeg':ext))+';base64,'+await b64(file)+'" style="max-width:100%"></p>'}else{const tx=await file.text();h=ext==='txt'?tx.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join(''):tx}
+ if(ext==='docx'){if(!window.mammoth)throw 0;h=(await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()})).value}else if(/^(png|jpe?g|gif|webp)$/.test(ext)){h='<p><img src="'+await imgSmall('data:'+(file.type||'image/'+(ext==='jpg'?'jpeg':ext))+';base64,'+await b64(file),1600,.72)+'" style="max-width:100%"></p>'}else{const tx=await file.text();h=ext==='txt'?tx.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join(''):tx}
  f.d.push({id,t:title,h:clean(h)||'<p><br></p>',u:today(),cat:catTab(g),grp:g,code:'IMP',st:'Brouillon'});n++;if(catTab(g)==='m'&&!mnum)mnum=await mandatFrom(null,h)}catch(e){bad.push(file.name)}}
  let mm='';if(mnum){if(!f.mandat||f.mandat===mnum){f.mandat=mnum;mm=' · Mandat n° '+mnum+' détecté'}else mm=' · n° détecté '+mnum+' différent du n° saisi ('+f.mandat+') : non modifié'}
  save();V.msg=n+(n>1?' documents importés':' document importé')+mm+(bad.length?' · échec : '+bad.join(', '):'');render();
