@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v353</title>
+<title>YES CRM · v354</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2379,7 +2379,9 @@ function dgSt(b,x){const v=((b.dg||{})[x.k]||{}),ref=b.dgsig||isoT();
  return {s,t,exp,res}}
 function dgIssues(b){const ko=[],wa=[];DGX.forEach(x=>{const r=dgSt(b,x);if(r.s==='ko')ko.push(x.l);else if(r.s==='warn')wa.push(x.l)});try{const p=pmSt(b);if(p)p.out.forEach(o=>{if(o.s==='ko')ko.push(o.l);else if(o.s==='warn')wa.push(o.l)})}catch(e){}let as=[];try{as=asIssues(b)}catch(e){}return {ko,wa,as}}
 function dgaAnalyse(text,mode){
- const T=String(text||'').replace(/ /g,' '),N=T.replace(/\s+/g,' '),P=[],L=mode==='l',today=new Date();
+ let T=String(text||'').replace(/\u00a0/g,' ');
+ if((T.match(/È/g)||[]).length>8){const MR={'È':'é','‡':'à','Ë':'è','Í':'ê','∞':'°','‚':'â','Ù':'ù','Ó':'î','ˆ':'ô','˙':'û','Á':'ç','Î':'ë','Ï':'ï','Ì':'ì','Ò':'ò','Ô':'ô','Û':'û','Ê':'ê','Â':'â','Ú':'ú','·':'á','‰':'ä','≤':'²','≥':'³'};T=T.replace(/[ÈËÍ‡∞‚ÙÓˆ˙ÁÎÏÌÒÔÛÊÂÚ·‰≤≥]/g,c=>MR[c]||c)}
+ const N=T.replace(/\s+/g,' '),P=[],L=mode==='l',today=new Date();
  const add=(k,lvl,txt,act)=>P.push({k,lvl,txt,act:act||''});
  const pd=s=>{const m=String(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
  const fd=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
@@ -2388,12 +2390,12 @@ function dgaAnalyse(text,mode){
  const after=(re,len)=>{const m=N.match(re);return m?N.slice(m.index,m.index+(len||1500)):''};
  const valid=(k,label,d,yrs)=>{if(!d)return;const e=addY(d,yrs);if(e<today)add(k,'ko',label+' périmé depuis le '+fd(e)+' (réalisé le '+fd(d)+').','Refaire ce diagnostic : sa durée de validité est dépassée.');else if(addY(today,0)&&e<new Date(today.getFullYear(),today.getMonth()+6,today.getDate()))add(k,'warn',label+' : expire le '+fd(e)+'.','Prévoir de le refaire avant cette date si le bien est encore à vendre ou à louer.')};
  /* mesurage */
- {const m=N.match(/Superficie Loi Carrez totale\s*:\s*([\d.,]+)\s*m/i)||N.match(/Superficie habitable totale\s*:\s*([\d.,]+)\s*m/i);if(m&&num(m[1])>0)add('mesurage','info',(/Carrez/i.test(m[0])?'Superficie Loi Carrez : ':'Superficie habitable : ')+m[1]+' m².','')}
+ {let m=N.match(/Superficie Loi Carrez totale\s*:\s*([\d.,]+)\s*m/i);if(m&&num(m[1])>0)add('mesurage','info','Superficie Loi Carrez : '+m[1]+' m².','');else if((m=N.match(/Superficie habitable totale\s*:\s*([\d.,]+)\s*m/i))&&num(m[1])>0)add('mesurage','info','Superficie habitable : '+m[1]+' m².','');else if((m=N.match(/Surface au sol totale\s*:\s*([\d.,]+)\s*m/i))&&num(m[1])>0)add('mesurage','info','Surface au sol : '+m[1]+' m² (pas de superficie Loi Carrez : lot non concerné).','')}
  /* DPE */
  if(/diagnostic de performance (?:é|e)nerg(?:é|e)tique/i.test(N)&&/(kWh|ADEME)/i.test(N)){
   let cl='',ges='',ce=N.match(/Consommation conventionnelle\s*:\s*([\d.,]+)\s*kWh\s*ep\/m².an\s*\(Classe ([A-G])\)/i);
   let kw=0,su=0,co=0;
-  const mt=N.match(/(?:énergie|energie) totale pour les\s*([\d\s]+?)\s*kWh/i);if(mt)kw=num(mt[1]);
+  const mt=N.match(/(?:énergie|energie) totale pour les(?:\s*usages recensés)?\s*:?\s*([\d\s]+?)\s*kWh/i);if(mt)kw=num(mt[1]);
   const ms=N.match(/Surface (?:de référence|habitable)[^:\d]{0,30}:?\s*(?:\.+\s*)?([\d.,]+)\s*m/i);if(ms)su=num(ms[1]);
   const mc=N.match(/émet\s*([\d\s]+?)\s*kg de CO/i);if(mc)co=num(mc[1]);
   const old=/Date \(visite\)\s*:?\s*(?:\.+\s*)?(\d{2}\/\d{2}\/\d{4})/i.exec(N),oc=N.match(/Consommation r[ée]elle\s*:\s*([\d.,]+)\s*kWh\s*EP\/m².an/i);
@@ -2401,7 +2403,7 @@ function dgaAnalyse(text,mode){
   if(!old&&ce){cons=num(ce[1]);cl=ce[2].toUpperCase()}else if(!old&&kw&&su){cons=Math.round(kw/su);cl=cons<=70?'A':cons<=110?'B':cons<=180?'C':cons<=250?'D':cons<=330?'E':cons<=420?'F':'G'}
   let em=0;const me=N.match(/Estimation des émissions\s*:\s*([\d.,]+)\s*kg/i);if(me&&!old)em=num(me[1]);else if(co&&su&&!old)em=Math.round(co/su);
   if(em){ges=em<=6?'A':em<=11?'B':em<=30?'C':em<=50?'D':em<=70?'E':em<=100?'F':'G'}
-  const rk='ABCDEFG';let fin=cl;if(ges&&(!fin||rk.indexOf(ges)>rk.indexOf(fin)))fin=ges;
+  const rk='ABCDEFG';let fin=cl;if(ges&&cl&&rk.indexOf(ges)>rk.indexOf(fin))fin=ges;if(!cl&&ges)add('dpe','info','Émissions de gaz à effet de serre : '+em+' kg CO₂/m²/an (classe '+ges+'). La classe énergétique n’a pas pu être lue : à vérifier sur le DPE.','Reporter la classe affichée sur l’étiquette du DPE.');
   if(fin){const detail=(cons?cons+' kWh/m²/an':'')+(em?(cons?' · ':'')+em+' kg CO₂/m²/an':'');
    add('dpe',fin==='G'?'ko':(fin==='F'||fin==='E')?'warn':'ok','Classe énergétique '+fin+(detail?' ('+detail+')':'')+(ce?'':' · calculée par le CRM à partir des chiffres du rapport : vérifiez l’étiquette'),
     L?(fin==='G'?'Location interdite depuis le 01/01/2025 (logement non décent) : travaux de rénovation énergétique avant toute location. Loyer gelé.':fin==='F'?'Interdiction de louer à partir du 01/01/2028 : prévoir des travaux. Loyer gelé en attendant.':fin==='E'?'Interdiction de louer à partir du 01/01/2034 : à anticiper.':''):
@@ -2456,7 +2458,7 @@ function dgaAnalyse(text,mode){
   const neg=/n.a pas été repéré de revêtements contenant du plomb au-delà des seuils/i.test(cs);
   if(neg)add('plomb','ok','Plomb : aucun revêtement contenant du plomb au-delà des seuils.','');
   else if(tot){const [t,nm,c0,c1,c2,c3]=tot;if(c3>0)add('plomb','ko','Plomb : '+c3+' unité'+(c3>1?'s':'')+' de diagnostic de classe 3 (revêtements dégradés).','Faire réaliser des travaux (suppression ou recouvrement) par un professionnel. Informer les occupants ; signalement au préfet si des enfants sont exposés.');else if(c1+c2>0)add('plomb','warn','Plomb présent : '+(c1+c2)+' unité'+(c1+c2>1?'s':'')+' de classe 1 ou 2 (revêtements en bon état ou à surveiller).','Surveiller l’état des revêtements, ne pas les dégrader, et les signaler en cas de travaux.')}
-  else add('plomb','info','Constat de risque d’exposition au plomb présent : conclusion à vérifier dans le rapport.','');
+  else add('plomb','info','Constat de risque d’exposition au plomb présent : conclusion non lue automatiquement.','Lire la conclusion dans le rapport (présence ou non de revêtements contenant du plomb).');
   if(dm&&!neg)valid('plomb','Constat plomb',pd(dm[1]),L?6:1);
  }
  /* Amiante */
@@ -2486,8 +2488,6 @@ function dgaAnalyse(text,mode){
   if(bits.length)add('erp','info','État des risques : '+bits.join(' · ')+'.','À annexer au bail ou à la promesse (validité 6 mois). Radon niveau 3 : aérer régulièrement ; argiles moyen ou fort : vigilance pour les fondations.');
  }
  return P}
-
-
 const DGA_N={dpe:'DPE · performance énergétique',elec:'Installation électrique',plomb:'Plomb (CREP)',amiante:'Amiante',gaz:'Installation gaz',termites:'Termites',erp:'État des risques (ERP)',mesurage:'Mesurage',autre:'Autre'},DGA_L={ko:['⛔','Urgent ou bloquant','#c62828'],warn:['⚠️','À traiter ou à vérifier','#b26a00'],info:['ℹ️','Information','#37506b'],ok:['✅','Conforme','#1a7f37']},DGA_O={ko:0,warn:1,info:2,ok:3};
 function dgaPts(b){b.dga=b.dga||{};b.dga.p=Array.isArray(b.dga.p)?b.dga.p:[];return b.dga.p}
 function dgaSorted(b){return dgaPts(b).slice().sort((x,y)=>(DGA_O[x.lvl]||0)-(DGA_O[y.lvl]||0)||Object.keys(DGA_N).indexOf(x.k)-Object.keys(DGA_N).indexOf(y.k))}
