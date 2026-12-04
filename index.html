@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v349</title>
+<title>YES CRM · v350</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2114,6 +2114,10 @@ function sgOpen(fid){SG.s={fid:fid||'',bytes:null,name:'',n:0,pg:1,items:[],sel:
  let o=document.getElementById('sgo');if(o)o.remove();
  o=document.createElement('div');o.id='sgo';o.style.cssText='position:fixed;inset:0;z-index:20;background:var(--sf,#fff);color:var(--tx,#222);overflow:auto';
  document.body.appendChild(o);sgDraw()}
+async function imgToPdf(file,max){const {PDFDocument}=PDFLib,d=await PDFDocument.create();let bm;try{bm=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bm=await createImageBitmap(file)}
+ const k=Math.min(1,(max||2200)/Math.max(bm.width,bm.height)),W=Math.max(1,Math.round(bm.width*k)),H=Math.max(1,Math.round(bm.height*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(bm,0,0,W,H);
+ const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)),im=await d.embedJpg(await jb.arrayBuffer()),w=595,h=w*H/W,p=d.addPage([w,h]);p.drawImage(im,{x:0,y:0,width:w,height:h});
+ return new Blob([(await d.save()).buffer.slice(0)],{type:'application/pdf'})}
 async function sgFromImage(file){const {PDFDocument}=PDFLib,d=await PDFDocument.create(),bm=await createImageBitmap(file);
  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);
  const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9)),im=await d.embedJpg(await jb.arrayBuffer()),w=595,h=w*bm.height/bm.width,p=d.addPage([w,h]);p.drawImage(im,{x:0,y:0,width:w,height:h});
@@ -5937,6 +5941,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 async function mandatFrom(file,html){try{return detectMandat(file?await pdfTextOf(file,3):strip(html||''))}catch(e){return ''}}
 async function importFiles(files,gc,fid){const f=fid?FF(fid):F(),g=gc||'Divers';if(!f)return;let mnum='';let n=0,mpdf=null;const bad=[];for(const file of files){try{const ext=file.name.split('.').pop().toLowerCase(),title=file.name.replace(/\.[^.]+$/,''),id=uid();let h='';
  if(ext==='pdf'){await fput(id,file);f.d.push({id,t:title,pdf:1,size:file.size,h:'',u:today(),cat:catTab(g),grp:g,code:'PDF',st:'Brouillon'});n++;if(catTab(g)==='m'&&!mnum)mnum=await mandatFrom(file,null);if(catTab(g)==='m'&&!mpdf)mpdf=file;continue}
+ if(/^(png|jpe?g|gif|webp)$/.test(ext)&&window.PDFLib){try{const pb=await imgToPdf(file,2200);await fput(id,pb);f.d.push({id,t:title,pdf:1,size:pb.size,h:'',u:today(),cat:catTab(g),grp:g,code:'PDF',st:'Brouillon'});n++;continue}catch(e){}}
  if(ext==='docx'){if(!window.mammoth)throw 0;h=(await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()})).value}else if(/^(png|jpe?g|gif|webp)$/.test(ext)){h='<p><img src="'+await imgSmall('data:'+(file.type||'image/'+(ext==='jpg'?'jpeg':ext))+';base64,'+await b64(file),1600,.72)+'" style="max-width:100%"></p>'}else{const tx=await file.text();h=ext==='txt'?tx.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join(''):tx}
  f.d.push({id,t:title,h:clean(h)||'<p><br></p>',u:today(),cat:catTab(g),grp:g,code:'IMP',st:'Brouillon'});n++;if(catTab(g)==='m'&&!mnum)mnum=await mandatFrom(null,h)}catch(e){bad.push(file.name)}}
  let mm='';if(mnum){if(!f.mandat||f.mandat===mnum){f.mandat=mnum;mm=' · Mandat n° '+mnum+' détecté'}else mm=' · n° détecté '+mnum+' différent du n° saisi ('+f.mandat+') : non modifié'}
