@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v347</title>
+<title>YES CRM · v348</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -351,7 +351,7 @@ let svP=Promise.resolve();
 const SB=window.SB,DK=KEY+':dirty',VK=KEY+':v';
 const SS={g:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{sessionStorage.setItem(k,v);return true}catch(e){return false}},r:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 function sync(st){let e=document.getElementById('syn');if(!e){e=document.createElement('div');e.id='syn';e.style.cssText='position:fixed;left:10px;bottom:8px;font-size:12px;color:#777;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;z-index:50;pointer-events:none;max-width:70vw';document.body.appendChild(e)}
- e.textContent=st==='ok'?'☁️ Enregistré':st==='err'?'⚠️ Non synchronisé : '+String(window.__sErr||'réessai automatique').slice(0,90):st==='conf'?'⚠️ Conflit : version plus récente en ligne':'☁️ Enregistrement…';e.style.color=st==='err'||st==='conf'?'#b3261e':'#777'}
+ e.textContent=st==='ok'?'☁️ Enregistré':st==='err'?'⚠️ Non synchronisé : '+String(window.__sErr||'réessai automatique').slice(0,260):st==='conf'?'⚠️ Conflit : version plus récente en ligne':'☁️ Enregistrement…';e.style.color=st==='err'||st==='conf'?'#b3261e':'#777'}
 function bRefSync(){try{(S.b||[]).forEach(b=>{const m=String(b&&b.mandat||'').trim();if(m&&b.ref!==m)b.ref=m})}catch(e){}}
 function save(){
  bRefSync();try{histSync()}catch(e){}
@@ -362,6 +362,7 @@ async function conflict(){
  if(rl){SS.r(KEY);SS.r(DK);SS.r(VK);location.reload();return}
  const ow=await confirmDlg({title:'Écraser la version en ligne ?',text:'La version en ligne sera remplacée par celle de cet écran. Les modifications faites ailleurs seront perdues.',ok:'Écraser',danger:true,warn:true});
  if(ow){try{const r=await SB.from('crm_data').select('updated_at').eq('user_id',window.__UID).maybeSingle();window.__V=r.data?r.data.updated_at:null;window.__CONF=false;flush()}catch(e){sync('err')}}}
+function sizeWho(){try{const mo=n=>(n/1048576).toFixed(1)+' Mo',K=[],B=[],walk=(o,pa,d)=>{if(o&&typeof o==='object'&&d<7){for(const k in o){const v=o[k];if(typeof v==='string'){if(v.length>150000)B.push([pa+'.'+k,v.length])}else walk(v,pa+'.'+k,d+1)}}};Object.keys(S).forEach(k=>{try{K.push([k,JSON.stringify(S[k]).length])}catch(e){}});walk(S,'S',0);K.sort((a,b)=>b[1]-a[1]);B.sort((a,b)=>b[1]-a[1]);window.__big={K,B};return 'Plus gros : '+K.slice(0,4).map(x=>x[0]+' '+mo(x[1])).join(', ')+(B.length?' | Fichiers intégrés : '+B.length+' ('+B.slice(0,3).map(x=>x[0].replace(/^S\./,'')+' '+mo(x[1])).join(', ')+')':'')}catch(e){return ''}}
 function flush(){
  clearTimeout(save.t);
  svP=svP.then(async()=>{if(!(SS.g(DK)||window.__drt)||window.__CONF)return;const snap=JSON.stringify(S),obj=JSON.parse(snap),now=new Date().toISOString(),uid=window.__UID;
@@ -372,7 +373,7 @@ function flush(){
    if(window.__V&&!(r.data&&r.data.length)){conflict();return}
    window.__V=(r.data&&r.data[0]&&r.data[0].updated_at)||now;SS.s(VK,window.__V);
    if(JSON.stringify(S)===snap){SS.r(DK);window.__drt=0}sync('ok')}
-  catch(e){window.__sErr=((e&&(e.message||e.details||e.code))||String(e))+' · '+(snap.length/1048576).toFixed(1)+' Mo';try{console.warn('sync',e)}catch(x){}sync('err');toast('Enregistrement en ligne impossible : '+window.__sErr)}});return svP}
+  catch(e){window.__sErr=((e&&(e.message||e.details||e.code))||String(e))+' · '+(snap.length/1048576).toFixed(1)+' Mo';try{console.warn('sync',e)}catch(x){}sync('err');window.__sErr+=' · '+sizeWho();toast('Enregistrement en ligne impossible : '+window.__sErr);sync('err')}});return svP}
 setInterval(()=>{if(SS.g(DK)||window.__drt)flush()},30000);
 if(window.__PUSH)setTimeout(save,300);
 addEventListener('pagehide',()=>{flush()});
