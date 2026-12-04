@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v345</title>
+<title>YES CRM · v346</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -355,7 +355,7 @@ function sync(st){let e=document.getElementById('syn');if(!e){e=document.createE
 function bRefSync(){try{(S.b||[]).forEach(b=>{const m=String(b&&b.mandat||'').trim();if(m&&b.ref!==m)b.ref=m})}catch(e){}}
 function save(){
  bRefSync();try{histSync()}catch(e){}
- if(!SS.s(KEY,JSON.stringify(S)))toast(FULL);SS.s(DK,'1');sync();clearTimeout(save.t);save.t=setTimeout(flush,1200)}
+ const okS=SS.s(KEY,JSON.stringify(S));window.__drt=1;SS.s(DK,'1');if(!okS){SS.r(KEY);if(!window.__fullW){window.__fullW=1;toast('Données volumineuses : l’enregistrement en ligne continue. Attendez « ☁️ Enregistré » avant de recharger la page.')}}sync();clearTimeout(save.t);save.t=setTimeout(flush,1200)}
 async function conflict(){
  window.__CONF=true;sync('conf');
  const rl=await confirmDlg({title:'Version plus récente en ligne',text:'Ce CRM a été modifié ailleurs (autre appareil ou autre onglet). Vos dernières modifications ne sont pas enregistrées. Recharger la version en ligne ? Vos modifications faites ici seront perdues.',ok:'Recharger la version en ligne',warn:true});
@@ -364,16 +364,16 @@ async function conflict(){
  if(ow){try{const r=await SB.from('crm_data').select('updated_at').eq('user_id',window.__UID).maybeSingle();window.__V=r.data?r.data.updated_at:null;window.__CONF=false;flush()}catch(e){sync('err')}}}
 function flush(){
  clearTimeout(save.t);
- svP=svP.then(async()=>{if(!SS.g(DK)||window.__CONF)return;const snap=JSON.stringify(S),obj=JSON.parse(snap),now=new Date().toISOString(),uid=window.__UID;
+ svP=svP.then(async()=>{if(!(SS.g(DK)||window.__drt)||window.__CONF)return;const snap=JSON.stringify(S),obj=JSON.parse(snap),now=new Date().toISOString(),uid=window.__UID;
   try{let r;
    if(window.__V)r=await SB.from('crm_data').update({data:obj,updated_at:now}).eq('user_id',uid).eq('updated_at',window.__V).select('updated_at');
    else r=await SB.from('crm_data').insert({user_id:uid,data:obj,updated_at:now}).select('updated_at');
    if(r.error){if(!window.__V&&(r.error.code==='23505'||/duplicate/i.test(r.error.message||''))){conflict();return}throw r.error}
    if(window.__V&&!(r.data&&r.data.length)){conflict();return}
    window.__V=(r.data&&r.data[0]&&r.data[0].updated_at)||now;SS.s(VK,window.__V);
-   if(JSON.stringify(S)===snap)SS.r(DK);sync('ok')}
+   if(JSON.stringify(S)===snap){SS.r(DK);window.__drt=0}sync('ok')}
   catch(e){sync('err')}});return svP}
-setInterval(()=>{if(SS.g(DK))flush()},30000);
+setInterval(()=>{if(SS.g(DK)||window.__drt)flush()},30000);
 if(window.__PUSH)setTimeout(save,300);
 addEventListener('pagehide',()=>{flush()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -6861,7 +6861,7 @@ async function logoutNow(inactive){
  location.reload()}
 async function doLogout(){
  await flush();
- if(SS.g(DK)&&!await confirmDlg({title:'Se déconnecter ?',text:'Des modifications ne sont pas encore synchronisées en ligne et seraient perdues.',ok:'Se déconnecter',danger:true,warn:true}))return;
+ if((SS.g(DK)||window.__drt)&&!await confirmDlg({title:'Se déconnecter ?',text:'Des modifications ne sont pas encore synchronisées en ligne et seraient perdues.',ok:'Se déconnecter',danger:true,warn:true}))return;
  window.AUDIT&&window.AUDIT('deconnexion');await new Promise(z=>setTimeout(z,300));logoutNow(false)}
 (function(){let t;const out=async()=>{if(V.dirty){t=setTimeout(out,60000);return}await flush();try{window.AUDIT&&window.AUDIT('deconnexion_inactivite')}catch(e){}await new Promise(z=>setTimeout(z,300));logoutNow(true)};
  const rs=()=>{clearTimeout(t);t=setTimeout(out,20*60000)};['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,rs,true));rs()})();
