@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v358</title>
+<title>YES CRM · v359</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -3676,6 +3676,28 @@ function kbEdit(id){const b=(S.b||[]).find(x=>x.id===id);if(!b)return;const old=
 /* ===== v212 : offre d'achat enrichie avec partage de commission (confrère) ===== */
 function ocPrint(h){const w=window.open('','_blank');if(!w){toast('Autorisez les fenêtres pop-up pour afficher l’offre.');return}
  w.document.write(`<!doctype html><html lang='fr'><head><meta charset='utf-8'><title>Offre d’achat</title><style>body{font-family:Helvetica,Arial,sans-serif;color:#222;margin:28px;max-width:820px;line-height:1.45;font-size:14px}h2{font-size:22px;margin:0 0 4px}h3{font-size:16px;margin:18px 0 4px;color:#a4573f}td{font-size:13px}.bt{margin-bottom:12px}@media print{.bt{display:none}}</style></head><body><div class='bt'><button onclick='window.print()' style='font-size:15px;padding:8px 14px'>🖨️ Imprimer / enregistrer en PDF</button><p style='color:#666;font-size:13px;margin:6px 0 0'>Pour la signer à l’écran : enregistrez-la en PDF, puis dans le CRM ouvrez la tuile « ✍️ Signer un document » de l’accueil.</p></div><div style='margin-bottom:10px'><img src='${esc(LGD())}' alt='YES Immobilier' style='height:46px'></div>${h}</body></html>`);w.document.close()}
+/* ===== v359 : offre d'achat en PDF modifiable (formulaire pré-rempli) ===== */
+async function ofpMake(fid){const f=S.f.find(x=>x.id===fid);if(!f)return;if(!window.PDFLib){toast('Outil PDF non chargé. Rechargez la page.');return}
+ toast('Création de l’offre…');let bytes;try{const r=await fetch('modeles/offre-achat.pdf?v=359');if(!r.ok)throw new Error('modèle introuvable');bytes=await r.arrayBuffer()}catch(e){toast('Modèle de l’offre introuvable : '+(e&&e.message||'réseau'));return}
+ try{const {PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.load(bytes),form=doc.getForm(),fo=await doc.embedFont(StandardFonts.Helvetica),b=(S.b||[]).find(x=>x.id===f.bid)||{},A=partyC(f,'aids'),V=partyC(f,'vids');
+  const cl=s=>String(s==null?'':s).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/ /g,' ').replace(/[^\x20-\x7E -ÿ]/g,'');
+  const T=(k,v)=>{try{if(v!==''&&v!=null)form.getTextField(k).setText(cl(v))}catch(e){}},C=k=>{try{form.getCheckBox(k).check()}catch(e){}};
+  const R=(c,p)=>{if(!c)return;const pm=c.type==='pm';T(p+'_civilite',pm?'':(c.civ||''));T(p+'_nom',pm?(c.denom||''):(c.nom||''));T(p+'_prenom',pm?'':(c.prenom||''));T(p+'_naissance',c.naiss?fdt(c.naiss)+(c.lieu?' à '+c.lieu:''):'');T(p+'_adresse',c.adr||'');T(p+'_tel',c.tel||'');T(p+'_email',c.email||'');T(p+'_profession',pm?'':(c.prof||''))};
+  R(A[0],'acq1');R(A[1],'acq2');
+  if(A[0]){const c=A[0],m=String(c.matri||'');if(c.type==='pm'){C('acq_situation_societe');T('acq_societe',[c.forme&&c.forme!=='Autre'?c.forme:'',c.denom,c.siren?'SIREN '+c.siren:''].filter(Boolean).join(', '))}else if(/^Mari/i.test(m))C('acq_situation_marie');else if(/^Pacs/i.test(m))C('acq_situation_pacs');else if(/^C[ée]lib/i.test(m))C('acq_situation_celib')}
+  T('mandat_num',f.mandat||b.mandat||'');T('negociateur',b.neg||((S.set||{}).me)||'');T('date_offre',fDate(isoT()));
+  const ad=String(f.bien||b.adr||''),m=ad.match(/^(.*?)[,\s]*\b(\d{5})\s+(.+)$/);T('bien_adresse',m?m[1]:ad);T('bien_ville',m?m[2]+' '+m[3]:'');
+  const ty=String(b.type||f.btype||'');if(/immeuble|rapport/i.test(ty))C('bien_immeuble');else if(/maison/i.test(ty))C('bien_maison');else if(/appart/i.test(ty))C('bien_appart');else if(/terrain/i.test(ty))C('bien_terrain');else if(/local|commerc/i.test(ty))C('bien_local');else if(ty)C('bien_autre');
+  const nl=(b.lt||[]).length;T('bien_designation',[ty,nl?nl+' lot'+(nl>1?'s':''):'',(b.surf||f.bsurf)?(b.surf||f.bsurf)+' m²':''].filter(Boolean).join(' · '));
+  T('vendeur_nom',V.map(nom).join(' et '));if(num(f.prix))T('prix_mandat',String(num(f.prix)));
+  const hon=num((f.calc||{}).hon);if(hon){T('hono_montant',String(hon));C((f.calc||{}).pay==='acq'?'hono_acq':'hono_vend')}
+  T('validite',fDate(isoD(new Date(Date.now()+7*864e5))));
+  const nt=(S.not||[]).find(n=>n.id===f.notaire);if(nt)T('notaire_vend',ntLabel(nt));
+  ['bien_designation','conditions_particulieres'].forEach(k=>{try{form.getTextField(k).setFontSize(10)}catch(e){}});
+  form.updateFieldAppearances(fo);const out=await doc.save(),bl=new Blob([out],{type:'application/pdf'}),id=uid();await fput(id,bl);
+  if(!S.cats.some(c=>c.n==='Offres d’achat'))S.cats.push({n:'Offres d’achat',t:'p'});
+  f.d=f.d||[];f.d.push({id,t:'Offre d’achat (PDF modifiable) – '+(ad||f.name||'bien'),pdf:1,size:bl.size,h:'',u:today(),cat:'p',grp:'Offres d’achat',code:'OFA',st:'Brouillon'});save();V.tab='p';render();toast('Offre créée : ouvrez le PDF pour compléter les champs vides.')}
+ catch(e){toast('Création impossible : '+(e&&e.message||'erreur'))}}
 function ocDlg(fid){const SA=!fid,fo=S.f.find(x=>x.id===fid)||{id:'',name:'',bien:'',prix:'',calc:{},d:[]};if(!SA&&!S.f.find(x=>x.id===fid))return;const old=document.getElementById('ocov');if(old)old.remove();
  let D={};try{D=JSON.parse(localStorage.getItem('yes-oc')||'{}')}catch(e){}
  const hon0=(fo.calc&&fo.calc.hon)||'',pay0=(fo.calc&&fo.calc.pay)==='acq'?'acq':'ven',d7=new Date(Date.now()+7*864e5),d7s=isoD(d7);
@@ -5296,7 +5318,7 @@ ${dTabs(f)}<div class='dwrap' ${DTAB_CUR!=='docs'?'hidden':''}><div class='tabs2
 ${MD()==='l'&&(V.tab==='tl'||V.tab==='pr')?tnBox(f,V.tab==='tl'?'aids':'vids'):''}
 <div class='bar'><button data-a='readStart' title='Relire le compromis et ses annexes en mode lecture (verrouillé). Si vous cochez des documents, seuls ceux-là sont lus.'>📖 Lecture compromis &amp; annexes</button><button data-a='mailF'>✉ Courriels de ce dossier (Gmail)</button><button data-a='impBtn' title='Importez un acte rédigé dans Modelo (PDF ou Word) : il est classé automatiquement selon son nom. Vous pouvez aussi glisser les fichiers sur la page.'>📥 Importer un acte (Modelo…)</button>${V.tab==='m'?`<button data-a='detM'>🔍 Détecter le n° de mandat</button>`:''}</div>
 ${V.notes?`<textarea data-k='notes' rows='4' placeholder='Notes du dossier' style='margin-bottom:12px'>${esc(f.notes)}</textarea>`:''}
-<div class='bar'><label style='display:flex;gap:8px;align-items:center;margin:0;font-size:14px'><input type='checkbox' data-a='all' ${all?'checked':''}> Tout</label><span class='sp'></span><button class='p' data-a='toggleNd'>+ Ajouter</button><button data-a='ocDlg' title='Offre d’achat présentée par un confrère, avec partage de commission'>📝 Offre d’un confrère</button>${n?`<select id='bmv' style='width:auto'><option value=''>Déplacer vers…</option>${catOpts('')}</select>`:''}<button data-a='syncSel' ${n?'':'disabled'} title='Remplace les vendeurs et acquéreurs des documents cochés par ceux du dossier'>👥 Parties</button><button data-a='prtSel' ${n?'':'disabled'}>🖨️ Imprimer (${n})</button><button data-a='pdfSel' ${n?'':'disabled'}>PDF (${n})</button><button data-a='docxSel' ${n?'':'disabled'}>Word (${n})</button><button class='d' data-a='delD' ${n?'':'disabled'}>${V.arm==='D'?'Confirmer':'Supprimer'}</button></div>
+<div class='bar'><label style='display:flex;gap:8px;align-items:center;margin:0;font-size:14px'><input type='checkbox' data-a='all' ${all?'checked':''}> Tout</label><span class='sp'></span><button class='p' data-a='toggleNd'>+ Ajouter</button><button data-a='ofp' title='Formulaire PDF à compléter, pré-rempli avec le bien, le vendeur et les acquéreurs'>📄 Offre d’achat (PDF modifiable)</button><button data-a='ocDlg' title='Offre d’achat présentée par un confrère, avec partage de commission'>📝 Offre d’un confrère</button>${n?`<select id='bmv' style='width:auto'><option value=''>Déplacer vers…</option>${catOpts('')}</select>`:''}<button data-a='syncSel' ${n?'':'disabled'} title='Remplace les vendeurs et acquéreurs des documents cochés par ceux du dossier'>👥 Parties</button><button data-a='prtSel' ${n?'':'disabled'}>🖨️ Imprimer (${n})</button><button data-a='pdfSel' ${n?'':'disabled'}>PDF (${n})</button><button data-a='docxSel' ${n?'':'disabled'}>Word (${n})</button><button class='d' data-a='delD' ${n?'':'disabled'}>${V.arm==='D'?'Confirmer':'Supprimer'}</button></div>
 <input type='file' id='imp' multiple accept='.pdf,.docx,.txt,.html,.htm' hidden>${V.msg?`<p class='m'>${esc(V.msg)}</p>`:''}
 ${V.nd?`<div class='card' style='flex-direction:column;gap:10px'>
 <div><label>Catégorie de destination</label><select id='ncat'><option value=''>Selon le modèle (ou « Divers » pour un import)</option>${catOpts(V.lc||(V.tab==='m'?'Mandat':V.tab==='tl'?'Locataire · Identité':V.tab==='pr'?'Propriétaire · Identité':''))}</select></div>
@@ -7784,7 +7806,7 @@ document.addEventListener('click',e=>{
  else if(a==='st'){const d=F().d.find(x=>x.id===id);d.st=STS[(STS.indexOf(d.st||'Brouillon')+1)%4];save();render()}
  else if(a==='delF'){if(V.arm!=='F'){V.arm='F';V.det=true;render()}else{const f0=F();trashPut({k:'f',f:JSON.parse(JSON.stringify(f0))});S.f=S.f.filter(x=>x.id!==V.fid);save();go('list');toast('Dossier placé dans la corbeille (récupérable '+TRASH_DAYS+' jours).')}}
  else if(a==='toggleNd'){V.nd=!V.nd;render()}
- else if(a==='sgH'){tbOv('ov:sg')||sgOpen('')}else if(a==='oc'){tbOv('ov:oc')||ocDlg('')}else if(a==='ocDlg'){ocDlg(F().id)}else if(a==='createD'){const t=TPL[+$('#tpl').value],f=F(),d=mkDoc(t,f),g=$('#ncat').value;if(g){d.grp=g;d.cat=catTab(g)}V.tab=catTab(d.grp);save();go('edit',f.id,d.id)}
+ else if(a==='sgH'){tbOv('ov:sg')||sgOpen('')}else if(a==='oc'){tbOv('ov:oc')||ocDlg('')}else if(a==='ocDlg'){ocDlg(F().id)}else if(a==='ofp'){ofpMake(F().id)}else if(a==='createD'){const t=TPL[+$('#tpl').value],f=F(),d=mkDoc(t,f),g=$('#ncat').value;if(g){d.grp=g;d.cat=catTab(g)}V.tab=catTab(d.grp);save();go('edit',f.id,d.id)}
  else if(a==='openD'){const dd=F().d.find(x=>x.id===id);go(dd.pdf?'pdf':'edit',V.fid,id)}
  else if(a==='openDD'){const ff=FF(el.dataset.fid),dd=ff.d.find(x=>x.id===id);go(dd.pdf?'pdf':'edit',ff.id,id)}
  else if(a==='pdfSel'||a==='docxSel')exportDocs(F().d.filter(d=>V.sel.has(d.id)),a==='pdfSel'?'pdf':'docx');
