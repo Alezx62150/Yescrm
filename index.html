@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v369</title>
+<title>YES CRM · v370</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -1220,14 +1220,14 @@ const gcSig=e=>JSON.stringify([e.d,e.h||'',e.h2||'',e.t,e.f||'',e.lieu||'',e.not
 async function gcPush(e){const body=gcBody(e),id=gcId(e.src+'|'+e.id);let r=await gcApi('POST','',Object.assign({id},body));if(r.status===409)r=await gcApi('PUT','/'+id,Object.assign({id},body));if(!r.ok)throw new Error((r.j&&r.j.error&&r.j.error.message)||('erreur '+r.status));return id}
 async function gcDelete(key){const r=await gcApi('DELETE','/'+gcId(key));if(!r.ok&&r.status!==404&&r.status!==410)throw new Error('erreur '+r.status)}
 /* synchronise tout l'agenda à venir (créations, modifications, suppressions) */
-async function gcSyncAll(quiet){if(!gcOn()){return}if(GC.busy)return;GC.busy=true;let n=0,del=0,err='';const gm=S.gm=S.gm||{};
- try{const t=isoD(new Date(Date.now()-864e5)),cur={};agAllB().filter(e=>e.d>=t&&e.t&&['ev','vis','ag'].includes(e.src)&&!e.ann).forEach(e=>{cur[e.src+'|'+e.id]=e});
-  for(const k of Object.keys(cur)){const e=cur[k],sg=gcSig(e);if(gm[k]&&gm[k].sg===sg)continue;try{await gcPush(e);gm[k]={sg,t:Date.now(),d:e.d};n++}catch(x){err=x.message||'erreur'}}
+async function gcSyncAll(quiet){if(!gcOn()){return}if(GC.busy)return;GC.busy=true;let n=0,del=0,err='',tot=0;const gm=S.gm=S.gm||{};
+ try{await gcToken();const t=isoD(new Date(Date.now()-864e5)),cur={};agAllB().filter(e=>e.d>=t&&e.t&&['ev','vis','ag'].includes(e.src)&&!e.ann).forEach(e=>{cur[e.src+'|'+e.id]=e});
+  for(const k of Object.keys(cur)){tot++;const e=cur[k],sg=gcSig(e);if(gm[k]&&gm[k].sg===sg)continue;try{await gcPush(e);gm[k]={sg,t:Date.now(),d:e.d};n++}catch(x){err=x.message||'erreur'}}
   for(const k of Object.keys(gm)){if(!cur[k]){if((gm[k].d||'')<t){delete gm[k];continue}try{await gcDelete(k);delete gm[k];del++}catch(x){err=x.message||'erreur'}}}
-  S.set.gclast=Date.now();save()}
- catch(x){err=x.message||'erreur'}
+  S.set.gclast=Date.now();S.set.gcres=tot+' rendez-vous trouvé'+(tot>1?'s':'')+' à venir, '+n+' envoyé'+(n>1?'s':'')+(del?', '+del+' retiré'+(del>1?'s':''):'')+(err?' · ERREUR : '+err:'');save()}
+ catch(x){err=x.message||'erreur';S.set.gcres='ERREUR : '+err;S.set.gclast=Date.now()}
  GC.busy=false;if(err&&!/^$/.test(err)){toast('Google Agenda : '+err)}else if(!quiet||n||del)toast('Google Agenda à jour : '+n+' envoyé'+(n>1?'s':'')+(del?', '+del+' retiré'+(del>1?'s':''):'')+'.');const el=document.getElementById('gcst');if(el)el.textContent=gcStat()}
-const gcStat=()=>{const l=(S.set||{}).gclast;return l?'Dernière synchronisation : '+new Date(l).toLocaleString('fr-FR'):'Jamais synchronisé.'};
+const gcStat=()=>{const l=(S.set||{}).gclast;return l?'Dernière synchronisation : '+new Date(l).toLocaleString('fr-FR')+' — '+((S.set||{}).gcres||''):'Jamais synchronisé.'};
 async function gcOne(ev,src){if(!gcOn())return;try{const e=agAllB().find(x=>x.id===ev.id&&x.src===(src||'ev'))||Object.assign({src:src||'ev'},ev);await gcPush(e);(S.gm=S.gm||{})[e.src+'|'+e.id]={sg:gcSig(e),t:Date.now(),d:e.d};save()}catch(x){toast('Google Agenda : '+(x.message||'erreur'))}}
 async function gcDel(id,src){if(!gcOn())return;const k=(src||'ev')+'|'+id;try{await gcDelete(k);delete (S.gm||{})[k];save()}catch(x){toast('Google Agenda : '+(x.message||'erreur'))}}
 function gcDlg(){const old=document.getElementById('gcov');if(old)old.remove();S.set=S.set||{};const o=document.createElement('div');o.id='gcov';o.style.cssText='position:fixed;inset:0;background:rgba(40,25,20,.5);z-index:9999;overflow:auto;padding:16px 10px;display:flex;justify-content:center;align-items:flex-start';
