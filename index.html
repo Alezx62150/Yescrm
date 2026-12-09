@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v368</title>
+<title>YES CRM · v369</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -1207,11 +1207,11 @@ const apWd=['L','M','M','J','V','S','D'];
 /* agenda global : Transaction + Location réunis, quel que soit le CRM ouvert */
 /* ===== v368 : envoi direct des rendez-vous vers Google Agenda (API Google Calendar, jeton Google Identity) ===== */
 const GC={t:'',exp:0,busy:false};
-const gcOn=()=>!!((S.set||{}).gcid&&(S.set||{}).gcon);
+const gcCid=()=>((S.set||{}).gcid||(typeof GM_CID!=='undefined'?GM_CID:'')),gcOn=()=>!!(gcCid()&&(S.set||{}).gcon);
 function gcHash(str){let a=0x811c9dc5,b=0x1234567;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a^=c;a=Math.imul(a,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')}
 const gcId=key=>'yes'+gcHash(key)+gcHash(key+'#');
 function gcLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>ko(new Error('Google injoignable'));document.head.appendChild(sc)})}
-async function gcToken(){if(GC.t&&Date.now()<GC.exp-60000)return GC.t;await gcLoad();return new Promise((ok,ko)=>{let seen=false;try{const tc=google.accounts.oauth2.initTokenClient({client_id:S.set.gcid,scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r&&r.access_token){GC.t=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('yes_gc_ok','1')}catch(e){}ok(GC.t)}else ko(new Error((r&&(r.error_description||r.error))||'Connexion refusée'))},error_callback:e=>ko(new Error((e&&(e.message||e.type))||'Fenêtre Google fermée'))});let g=false;try{g=localStorage.getItem('yes_gc_ok')==='1'}catch(e){}tc.requestAccessToken({prompt:g?'':'consent'})}catch(e){ko(e)}})}
+async function gcToken(){if(GC.t&&Date.now()<GC.exp-60000)return GC.t;await gcLoad();return new Promise((ok,ko)=>{let seen=false;try{const tc=google.accounts.oauth2.initTokenClient({client_id:gcCid(),scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r&&r.access_token){GC.t=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('yes_gc_ok','1')}catch(e){}ok(GC.t)}else ko(new Error((r&&(r.error_description||r.error))||'Connexion refusée'))},error_callback:e=>ko(new Error((e&&(e.message||e.type))||'Fenêtre Google fermée'))});let g=false;try{g=localStorage.getItem('yes_gc_ok')==='1'}catch(e){}tc.requestAccessToken({prompt:g?'':'consent'})}catch(e){ko(e)}})}
 async function gcApi(method,path,body){const tk=await gcToken();const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events'+path,{method,headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===204)return {ok:true,status:204};let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
 function gcBody(e){const f=agFN(e.f),det=[(f?'Dossier : '+f:''),e.note||'','Créé depuis YES CRM'].filter(Boolean).join('\n'),o={summary:e.t+(f&&!String(e.t).includes(f)?' - '+f:''),description:det,location:e.lieu||'',status:'confirmed',reminders:{useDefault:false,overrides:[{method:'popup',minutes:30}]},extendedProperties:{private:{yescrm:e.src+'|'+e.id}}};
  if(e.h){const end=(e.h2&&e.h2>e.h)?e.h2:(String(Math.min(23,+e.h.slice(0,2)+1)).padStart(2,'0')+e.h.slice(2));o.start={dateTime:e.d+'T'+e.h+':00',timeZone:'Europe/Paris'};o.end={dateTime:e.d+'T'+end+':00',timeZone:'Europe/Paris'}}
@@ -1232,7 +1232,7 @@ async function gcOne(ev,src){if(!gcOn())return;try{const e=agAllB().find(x=>x.id
 async function gcDel(id,src){if(!gcOn())return;const k=(src||'ev')+'|'+id;try{await gcDelete(k);delete (S.gm||{})[k];save()}catch(x){toast('Google Agenda : '+(x.message||'erreur'))}}
 function gcDlg(){const old=document.getElementById('gcov');if(old)old.remove();S.set=S.set||{};const o=document.createElement('div');o.id='gcov';o.style.cssText='position:fixed;inset:0;background:rgba(40,25,20,.5);z-index:9999;overflow:auto;padding:16px 10px;display:flex;justify-content:center;align-items:flex-start';
  o.innerHTML=`<div style='background:var(--sf);border-radius:14px;max-width:560px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><h2 style='margin:0 0 8px'>📅 Envoi vers Google Agenda</h2><p class='m'>Chaque rendez-vous, visite ou échéance du CRM est créé, modifié ou supprimé dans votre Google Agenda principal. Gratuit.</p>
- <label style='display:block'>Identifiant client Google (se termine par .apps.googleusercontent.com)<input id='gcid' value="${esc(S.set.gcid||'')}" placeholder='123456-abc.apps.googleusercontent.com' style='width:100%'></label>
+ <label style='display:block'>Identifiant client Google (se termine par .apps.googleusercontent.com)<input id='gcid' value="${esc(gcCid())}" placeholder='123456-abc.apps.googleusercontent.com' style='width:100%'></label>
  <label style='display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:400'><input type='checkbox' id='gcon' ${S.set.gcon?'checked':''} style='width:18px;height:18px;flex:none;margin:0'> <span>Activer l’envoi automatique</span></label>
  <p class='m' id='gcst'>${esc(gcStat())}</p><div class='bar' style='margin:8px 0 0'><button class='p' id='gcgo'>Enregistrer et synchroniser maintenant</button><button id='gcx'>Fermer</button></div></div>`;
  document.body.appendChild(o);o.querySelector('#gcx').onclick=()=>o.remove();
