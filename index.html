@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v370</title>
+<title>YES CRM · v371</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -1209,7 +1209,7 @@ const apWd=['L','M','M','J','V','S','D'];
 const GC={t:'',exp:0,busy:false};
 const gcCid=()=>((S.set||{}).gcid||(typeof GM_CID!=='undefined'?GM_CID:'')),gcOn=()=>!!(gcCid()&&(S.set||{}).gcon);
 function gcHash(str){let a=0x811c9dc5,b=0x1234567;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a^=c;a=Math.imul(a,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')}
-const gcId=key=>'yes'+gcHash(key)+gcHash(key+'#');
+const gcId=key=>'crm'+gcHash(key)+gcHash(key+'#');
 function gcLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>ok();sc.onerror=()=>ko(new Error('Google injoignable'));document.head.appendChild(sc)})}
 async function gcToken(){if(GC.t&&Date.now()<GC.exp-60000)return GC.t;await gcLoad();return new Promise((ok,ko)=>{let seen=false;try{const tc=google.accounts.oauth2.initTokenClient({client_id:gcCid(),scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r&&r.access_token){GC.t=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('yes_gc_ok','1')}catch(e){}ok(GC.t)}else ko(new Error((r&&(r.error_description||r.error))||'Connexion refusée'))},error_callback:e=>ko(new Error((e&&(e.message||e.type))||'Fenêtre Google fermée'))});let g=false;try{g=localStorage.getItem('yes_gc_ok')==='1'}catch(e){}tc.requestAccessToken({prompt:g?'':'consent'})}catch(e){ko(e)}})}
 async function gcApi(method,path,body){const tk=await gcToken();const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events'+path,{method,headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===204)return {ok:true,status:204};let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
