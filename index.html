@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v375</title>
+<title>YES CRM · v376</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4654,7 +4654,7 @@ function bdAvisV(b,v){const g=k=>v['av_'+k]||'',P=num(g('prix')),lo=num(g('lo'))
  dpeN=(b.dpe==='F'||b.dpe==='G')?`<p>Le logement est classé ${b.dpe} au DPE : ce classement peut influencer la valeur du bien et entraîner des obligations à la vente (notamment un audit énergétique pour les maisons individuelles et les immeubles en monopropriété).</p>`:'';
  return `<h1 style='text-align:center'>Avis de valeur vénale</h1><p style='text-align:center'>Établi le ${esc(dt)}${b.ref?' – réf. '+esc(b.ref):''}</p>
 <h3>1. Demandeur</h3>${bdRows([['Nom',cl||bdDot('')],['Adresse',g('cadr')||bdDot('')],['Téléphone',g('tel')||bdDot('',26)],['E-mail',g('email')||bdDot('',30)]])}
-<h3>2. L’agence</h3><p><b>YES IMMOBILIER</b>, SASU au capital de 5 000 €, SIRET 901 075 796 00010, 39-41 rue des Jacobins, 60000 Beauvais, titulaire de la carte professionnelle n° CPI 6001 2021 000 000 007 délivrée par la CCI de l’Oise, garantie financière GALIAN, 89 rue de la Boétie, 75008 Paris.</p>
+<h3>2. L’agence</h3><p><b>YES IMMOBILIER</b>, SASU au capital de 5 000 €, SIRET 901 075 796 00010, 39-41 rue des Jacobins, 60000 Beauvais, titulaire de la carte professionnelle n° CPI 6001 2021 000 000 007 délivrée par la CCI de l’Oise, garantie financière GALIAN, 89 rue de la Boétie, 75008 Paris. Établissement secondaire : 33 place du 73ème, 62400 Béthune.</p>
 <h3>3. Le bien</h3>${bdRows(car)}${dpeN}
 <h3>4. Méthode d’analyse</h3><p>La valeur de vente est estimée par comparaison avec des biens similaires vendus ou proposés à la vente dans le secteur${ville?' de '+esc(ville):''}, en tenant compte de la localisation, de la surface, de l’état général et des prestations du bien, de sa performance énergétique et de l’état du marché au jour de l’avis.</p>
 <h3>5. Estimation</h3>${P?bdRows([['Prix de vente estimé',eur(P)],['Fourchette de prix',(lo&&hi)?eur(lo)+' à '+eur(hi):''],['Prix au m²',num(b.surf)>0?eur(Math.round(P/num(b.surf)))+' / m²':'']]):bdRows([['Prix de vente estimé',bdDot('',22)+' €'],['Fourchette de prix',bdDot('',22)+' €']])}
@@ -4668,7 +4668,7 @@ function bdAvis(b,v){if(v&&v.av_mode==='v')return bdAvisV(b,v);const g=k=>v['av_
  dpeN=b.dpe==='G'?`<p><b>Attention :</b> la location d’un logement de classe énergie G est interdite depuis le 1er janvier 2025. Des travaux de rénovation énergétique sont nécessaires avant toute mise en location.</p>`:(b.dpe==='F'?`<p>Le logement est classé F au DPE : la révision annuelle du loyer en cours de bail n’est pas possible pour les classes F et G, et des restrictions de mise en location sont prévues dans les prochaines années.</p>`:'');
  return `<h1 style='text-align:center'>Avis de valeur locative</h1><p style='text-align:center'>Établi le ${esc(dt)}${b.ref?' – réf. '+esc(b.ref):''}</p>
 <h3>1. Demandeur</h3>${bdRows([['Nom',cl||bdDot('')],['Adresse',g('cadr')||bdDot('')],['Téléphone',g('tel')||bdDot('',26)],['E-mail',g('email')||bdDot('',30)]])}
-<h3>2. L’agence</h3><p><b>YES IMMOBILIER</b>, SASU au capital de 5 000 €, SIRET 901 075 796 00010, 39-41 rue des Jacobins, 60000 Beauvais, titulaire de la carte professionnelle n° CPI 6001 2021 000 000 007 délivrée par la CCI de l’Oise, garantie financière GALIAN, 89 rue de la Boétie, 75008 Paris.</p>
+<h3>2. L’agence</h3><p><b>YES IMMOBILIER</b>, SASU au capital de 5 000 €, SIRET 901 075 796 00010, 39-41 rue des Jacobins, 60000 Beauvais, titulaire de la carte professionnelle n° CPI 6001 2021 000 000 007 délivrée par la CCI de l’Oise, garantie financière GALIAN, 89 rue de la Boétie, 75008 Paris. Établissement secondaire : 33 place du 73ème, 62400 Béthune.</p>
 <h3>3. Le bien</h3>${bdRows(car)}${dpeN}
 <h3>4. Méthode d’analyse</h3><p>La valeur locative est estimée par comparaison avec des biens similaires loués ou proposés à la location dans le secteur${ville?' de '+esc(ville):''}, en tenant compte de la localisation, de la surface, de l’état général et des prestations du logement, de sa performance énergétique et de l’état du marché locatif au jour de l’avis.</p>
 <h3>5. Estimation</h3>${L?bdRows([['Loyer mensuel estimé hors charges',eur(L)],['Fourchette de loyer',(lo&&hi)?eur(lo)+' à '+eur(hi):''],['Charges mensuelles',C?eur(C):''],['Loyer charges comprises',C?eur(L+C):''],['Loyer annuel hors charges',eur(L*12)],['Loyer au m² hors charges',num(b.surf)>0?eur(Math.round(L/num(b.surf)*100)/100)+' / m²':'']]):bdRows([['Loyer mensuel estimé hors charges',bdDot('',22)+' €'],['Charges mensuelles',bdDot('',22)+' €']])}
