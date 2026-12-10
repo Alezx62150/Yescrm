@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v373</title>
+<title>YES CRM · v374</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -8017,6 +8017,7 @@ document.addEventListener('input',e=>{
  if(t.dataset.xc){const f=F(),c=f.calc=f.calc||{},k=t.dataset.xc,v=t.type==='checkbox'?t.checked:t.value;
   if(k==='honp'){const P=num(f.prix);c.hon=P?String(Math.round(P*num(v))/100).replace('.',','):'';const e=$('#cHon');if(e)e.value=c.hon;save();calcUpd('honp');return}
   if(k==='reg'){c.reg=v;c.taux=REG[v][1]==null?c.taux:pc(REG[v][1]);save();render();return}
+  if(k==='hok'){c.hok=!!v;if(v){if(!c.hdate)c.hdate=isoT()}else c.hdate='';save();render();return}
   c[k]=v;save();calcUpd(k);return}
  if(t.dataset.k){F()[t.dataset.k]=t.value;save();if(t.tagName==='SELECT'){V.det=true;render()}}
  else if(t.dataset.gk){const c=C(),K=c.type==='succ'?'heritiers':'gerants';c[K]=c[K]||[];if(c[K][+t.dataset.g]){c[K][+t.dataset.g][t.dataset.gk]=t.value;save()}}
