@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v378</title>
+<title>YES CRM · v379</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2502,6 +2502,48 @@ async function vtRun(op){const b=bCur();if(!b)return;if(!window.jspdf){toast('Ou
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.vt){const b=bCur();if(!b)return;b.vit=b.vit||{};b.vit[t.dataset.vt]=t.type==='checkbox'?t.checked:t.value;save();vtPrevSoon()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.vt){const b=bCur();if(!b)return;b.vit=b.vit||{};b.vit[t.dataset.vt]=t.type==='checkbox'?t.checked:t.value;save();vtPrevSoon()}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="vtRun"],[data-a="vtPh"]');if(!t)return;const b=bCur();if(!b)return;if(t.dataset.a==='vtRun'){vtRun(t.dataset.id)}else{b.vit=b.vit||{};b.vit.ph=t.dataset.id;save();render()}});
+/* ===== v379 : « Le secteur » (habitants, proximité, urbanisme) dans la fiche investisseur et la fiche accompagnement ===== */
+const SEC_R=1500,SEC_T={U:'zone urbaine (constructible)',AU:'zone à urbaniser',A:'zone agricole',N:'zone naturelle et forestière'};let SECB=false;const SECT={};
+const secD=m=>m<1000?(Math.round(m/10)*10)+' m':(Math.round(m/100)/10).toLocaleString('fr-FR')+' km';
+function secHav(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return R*Math.hypot(x,y)}
+async function secFetch(b,force){const a=(b.adr||'').trim();if(a.length<6||SECB)return;if(!force&&b.sec&&b.sec.adr===a&&b.sec.v===1&&!b.sec.err)return;SECB=true;
+ try{let g=(S.geo||{})[mpKey(a)];if(!g||!g.lat){g=await mpGeo(a);if(!g){b.sec={at:Date.now(),adr:a,v:1,err:'Adresse introuvable : vérifiez-la.'};save();return}S.geo=S.geo||{};S.geo[mpKey(a)]=g}
+  const out={at:Date.now(),adr:a,v:1,lat:g.lat,lng:g.lng,poi:{},err:''},errs=[];
+  const J=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()};
+  const ins=g.citycode||(b.urb&&b.urb.parcelle&&b.urb.parcelle.insee)||'';
+  const p1=ins?J('https://geo.api.gouv.fr/communes/'+ins+'?fields=nom,population,surface,codesPostaux,departement,region&format=json').then(c=>{out.nom=c.nom||'';out.pop=c.population||0;out.surf=c.surface?c.surface/100:0;out.cp=(c.codesPostaux||[])[0]||'';out.dep=(c.departement||{}).nom||'';out.reg=(c.region||{}).nom||''}).catch(()=>errs.push('population')):Promise.resolve();
+  const A=g.lat+','+g.lng,q='[out:json][timeout:25];(nwr(around:5000,'+A+')[railway~"^(station|halt)$"][name];nwr(around:5000,'+A+')[amenity=hospital][name];nwr(around:'+SEC_R+','+A+')[amenity~"^(school|college|university|pharmacy|doctors|clinic)$"];nwr(around:'+SEC_R+','+A+')[shop~"^(supermarket|convenience|bakery)$"];nwr(around:600,'+A+')[highway=bus_stop];);out tags center 600;';
+  const p2=(async()=>{let j=null;for(const ep of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{j=await J(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});break}catch(e){}}
+   if(!j)throw new Error('overpass');const P={};
+   (j.elements||[]).forEach(e=>{const t=e.tags||{},la=e.lat!==undefined?e.lat:(e.center||{}).lat,lo=e.lon!==undefined?e.lon:(e.center||{}).lon;if(la===undefined)return;const d=secHav(g.lat,g.lng,la,lo);let k='';
+    if(/^(station|halt)$/.test(t.railway||''))k='gare';else if(t.amenity==='hospital')k='hop';else if(t.amenity==='school')k=/coll[eè]ge|lyc[eé]e/i.test(t.name||'')?'col':'eco';else if(/^(university|college)$/.test(t.amenity||''))k='sup';else if(t.amenity==='pharmacy')k='ph';else if(/^(doctors|clinic)$/.test(t.amenity||''))k='med';else if(t.shop==='supermarket')k='sm';else if(/^(convenience|bakery)$/.test(t.shop||''))k='prox';else if(t.highway==='bus_stop')k='bus';
+    if(!k)return;if(k!=='gare'&&k!=='hop'&&d>(k==='bus'?600:SEC_R))return;const o=P[k]=P[k]||{n:0,d:1e9,nm:''};o.n++;if(d<o.d){o.d=d;o.nm=t.name||''}});out.poi=P})().catch(()=>errs.push('commerces et services à proximité'));
+  await Promise.all([p1,p2]);out.err=errs.length?'Non récupéré : '+errs.join(', ')+' (service indisponible ? réessayez avec « Actualiser »).':'';b.sec=out;save()}
+ catch(e){b.sec={at:Date.now(),adr:a,v:1,err:'Recherche impossible pour le moment.'};save()}finally{SECB=false}}
+function secRows(b){const s=b.sec;if(!s||!s.lat&&!s.nom)return [];const P=s.poi||{},n=x=>x.toLocaleString('fr-FR'),R=[];
+ const cnt=(k,l,r)=>{const o=P[k];R.push([l,o&&o.n?o.n+' à moins de '+r+' · le plus proche à '+secD(o.d):'aucun à moins de '+r])};
+ if(s.nom)R.push(['Commune',s.nom+(s.cp?' ('+s.cp+')':'')+(s.dep?' · '+s.dep:'')]);
+ if(s.pop)R.push(['Habitants',n(s.pop)+' habitants'+(s.surf?' · '+n(Math.round(s.surf*10)/10)+' km² · '+n(Math.round(s.pop/s.surf))+' hab/km²':'')]);
+ if(s.poi&&Object.keys(s.poi).length||!s.err){const g=P.gare;R.push(['Gare la plus proche',g?(g.nm?g.nm+', à ':'À ')+secD(g.d):'aucune à moins de 5 km']);
+  R.push(['Transports en commun',P.bus?P.bus.n+' arrêt'+(P.bus.n>1?'s':'')+' de bus à moins de 600 m':'aucun arrêt de bus à moins de 600 m']);
+  cnt('eco','Écoles','1,5 km');cnt('col','Collèges et lycées','1,5 km');if(P.sup)cnt('sup','Enseignement supérieur','1,5 km');cnt('sm','Supermarchés','1,5 km');cnt('prox','Commerces de proximité','1,5 km');cnt('ph','Pharmacies','1,5 km');cnt('med','Médecins et cliniques','1,5 km');
+  const h=P.hop;R.push(['Hôpital le plus proche',h?(h.nm?h.nm+', à ':'À ')+secD(h.d):'aucun à moins de 5 km'])}
+ const u=b.urb;if(u&&u.lat){const p=u.parcelle,z=(u.zones||[])[0];if(p)R.push(['Parcelle cadastrale','Section '+p.section+' n° '+p.numero+(p.contenance?' · '+p.contenance+' m²':'')]);
+  if(z)R.push(['Urbanisme (PLU)','Zone '+z.lib+(SEC_T[z.type]?' · '+SEC_T[z.type]:'')+(z.long?' · '+z.long:'')]);else if(u.rnu)R.push(['Urbanisme','Commune au Règlement National d’Urbanisme (pas de PLU)']);else if((u.docs||[]).length)R.push(['Urbanisme (PLU)','Document d’urbanisme en vigueur, zone non précisée : à vérifier sur le Géoportail de l’urbanisme'])}
+ return R}
+function secBox(b){if(b.mode==='l')return '';const s=b.sec;let body;
+ if(!b.adr||String(b.adr).trim().length<6)body=`<p class='m'>Saisissez l’adresse du bien (onglet Fiche) : les habitants, les services à proximité et l’urbanisme du secteur s’affichent automatiquement.</p>`;
+ else if(SECB)body=`<p class='m'>Recherche du secteur en cours…</p>`;
+ else if(!s)body=`<p class='m'>Pas encore recherché.</p>`;
+ else{const R=secRows(b);body=(R.length?R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join(''):'')+(s.err?`<p class='m' style='color:var(--dn)'>${esc(s.err)}</p>`:'')+`<p class='m' style='font-size:12px;margin-top:6px'>Sources : INSEE (population légale), OpenStreetMap (services à proximité, à vérifier), cadastre et PLU (IGN, Géoportail de l’urbanisme).${s.at?' Mis à jour le '+fDate(isoD(new Date(s.at)))+'.':''}</p>`}
+ setTimeout(()=>secAuto(b),0);
+ return `<div class='bsec'><h3>📍 Le secteur</h3><p class='m' style='margin:0 0 6px'>Petit point sur la commune et l’adresse du bien. Cette partie est reprise dans la fiche accompagnement.</p>${body}<div style='margin-top:8px'><button type='button' data-a='secRef' ${b.adr?'':'disabled'}>↻ Actualiser</button></div></div>`}
+function secAuto(b){const a=(b.adr||'').trim();if(a.length<6||SECB)return;const need=!b.sec||b.sec.adr!==a||b.sec.v!==1;if(!need||SECT[b.id]===a)return;SECT[b.id]=a;
+ secFetch(b).then(()=>{if(V.v==='bien'&&bCur()===b&&V.btab==='i')render()});if((!b.urb||b.urb.adr!==a||b.urb.v!==2)&&!URBB)urbFetch(b).then(()=>{if(V.v==='bien'&&bCur()===b&&V.btab==='i')render()})}
+{const _i=bInvTab;bInvTab=function(b){return _i.apply(this,arguments)+secBox(b)}}
+{const _a=acDoc;acDoc=async function(b){const a=(b.adr||'').trim();if(a.length>=6&&(!b.sec||b.sec.adr!==a||b.sec.v!==1)){try{if(!b.urb||b.urb.adr!==a)await urbFetch(b);await secFetch(b)}catch(e){}}
+  let h=await _a.apply(this,arguments);const R=secRows(b);if(R.length){const t=`<h3>Le secteur</h3>${bdRows(R)}`,m='<h3>Notre analyse</h3>',i=h.indexOf(m);h=i>=0?h.slice(0,i)+t+h.slice(i):h.replace(/<p style='font-size:9pt'>/,t+"<p style='font-size:9pt'>")}return h}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="secRef"]');if(!t)return;const b=bCur();if(!b)return;SECT[b.id]=(b.adr||'').trim();secFetch(b,true).then(()=>{if(!b.urb||!b.urb.parcelle)urbFetch(b,true).then(()=>render());render()});render()});
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
 const DGX=[
 {k:'dpe',l:'DPE (performance énergétique)',m:120,def:'o',h:'Tous les logements. Valable 10 ans.'},
