@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v377</title>
+<title>YES CRM · v378</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2493,7 +2493,12 @@ function bVitTab(b){const v=vtGet(b),opt=(o,cur)=>o.map(([k,l])=>`<option value=
 <div style='margin:12px 0 6px'><img id='vtPrev' alt='Aperçu' style='max-width:100%;width:560px;border:1px solid var(--bd);border-radius:6px;background:#fff'></div>
 <div style='display:flex;gap:6px;flex-wrap:wrap'><button type='button' class='p' data-a='vtRun' data-id='prt'>🖨️ Imprimer</button><button type='button' data-a='vtRun' data-id='prv'>👁 Aperçu / télécharger le PDF</button></div></div>`}
 async function vtRun(op){const b=bCur();if(!b)return;if(!window.jspdf){toast('Outil PDF non chargé. Rechargez la page.');return}toast('Création de l’affiche…');
- try{const v=vtGet(b),bl=await vtPdf(b,(v.fmt==='a5'||v.fmt==='a4')?3508:4800);pdfView(bl,'Affiche vitrine – '+(b.ref||b.adr||'bien')+' ('+VT_F[v.fmt][0].split(' ')[0]+')',op==='prt')}catch(e){toast('Création impossible'+(e&&e.message?' : '+e.message:''))}}
+ try{const v=vtGet(b),lg=(v.fmt==='a5'||v.fmt==='a4')?3508:4800;
+  if(op==='prt'){const sz={a5:[148,210],a4:[210,297],a3:[297,420],a2:[420,594],a1:[594,841]}[v.fmt],L=v.ori==='l',W=L?sz[1]:sz[0],H=L?sz[0]:sz[1],c=await vtDraw(b,lg),bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),u=URL.createObjectURL(bl);
+   const old=document.getElementById('vtPf');if(old)old.remove();const f=document.createElement('iframe');f.id='vtPf';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);
+   f.onload=()=>{const d=f.contentDocument,im=d.querySelector('img'),go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Impression impossible : utilisez « Aperçu / télécharger le PDF »')}setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},120000)};if(im.complete)go();else im.onload=go};
+   f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>Affiche vitrine</title><style>@page{size:'+W+'mm '+H+'mm;margin:0}html,body{margin:0;padding:0;width:'+W+'mm;height:'+H+'mm;overflow:hidden}img{display:block;width:'+W+'mm;height:'+H+'mm}</style></head><body><img src="'+u+'"></body></html>';return}
+  const bl=await vtPdf(b,lg);pdfView(bl,'Affiche vitrine – '+(b.ref||b.adr||'bien')+' ('+VT_F[v.fmt][0].split(' ')[0]+')',op==='prt')}catch(e){toast('Création impossible'+(e&&e.message?' : '+e.message:''))}}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.vt){const b=bCur();if(!b)return;b.vit=b.vit||{};b.vit[t.dataset.vt]=t.type==='checkbox'?t.checked:t.value;save();vtPrevSoon()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.vt){const b=bCur();if(!b)return;b.vit=b.vit||{};b.vit[t.dataset.vt]=t.type==='checkbox'?t.checked:t.value;save();vtPrevSoon()}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="vtRun"],[data-a="vtPh"]');if(!t)return;const b=bCur();if(!b)return;if(t.dataset.a==='vtRun'){vtRun(t.dataset.id)}else{b.vit=b.vit||{};b.vit.ph=t.dataset.id;save();render()}});
