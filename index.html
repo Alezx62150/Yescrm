@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v382</title>
+<title>YES CRM · v383</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2551,19 +2551,27 @@ const bxIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+St
 function bxDate(s){s=String(s||'');let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
  m=s.match(/(\d{1,2})(?:er)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/i);
  if(m){const k=m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),mo={janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12}[k];return m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
-function bxRead(text,b){let N=String(text||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ');{const tk=N.split(' '),one=tk.filter(w=>w.length===1).length;if(tk.length>40&&one/tk.length>.35)N=N.replace(/(?<=\b\S) (?=\S\b)/g,'')}const M='(\\d[\\d\\s]{0,9}(?:[.,]\\d{1,2})?)\\s*(?:€|euros?|EUR)',DT='(\\d{1,2}\\/\\d{1,2}\\/\\d{4}|\\d{1,2}(?:er)?\\s+[A-Za-zéèûôÉ]+\\s+\\d{4})',
+function bxQual(t){const C=bxQual.C=bxQual.C||new Set('le la les de du des et en un une au aux est pour par sur que qui dans loyer bail locataire bailleur charges contrat location logement date durée montant ce se ne pas à'.split(' ')),w=String(t||'').toLowerCase().match(/[a-zàâçéèêëîïôûùü]{2,}/g)||[];return w.length?w.filter(x=>C.has(x)).length/w.length:0}
+function bxTitleName(t){return String(t||'').replace(/\.pdf$/i,'').replace(/\b(bail|baux|contrat|location|avenant|n°)\b/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/[_\-.]+/g,' ').replace(/\s+/g,' ').trim().replace(/\b([a-zàâçéèêëîïôûù])([a-zàâçéèêëîïôûù']*)/gi,(m,a,b)=>a.toUpperCase()+b.toLowerCase())}
+function bxRead(text,b,title){const T=String(text||'').replace(/\u00a0/g,' ');let N=T.replace(/\s+/g,' ');{const tk=N.split(' '),one=tk.filter(w=>w.length===1).length;if(tk.length>40&&one/tk.length>.35)N=N.replace(/(?<=\b\S) (?=\S\b)/g,'')}const M='(\\d{1,3}(?: \\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)\\s*(?:€|euros?|EUR)',DT='(\\d{1,2}\\s*\\/\\s*\\d{1,2}\\s*\\/\\s*\\d{4}|\\d{1,2}(?:er)?\\s+[A-Za-zéèûôÉ]+\\s+\\d{4})',
  g=(re,i)=>{const m=N.match(re);return m?m[i||1]:''},f={};
- f.type=/bail commercial|code de commerce|bail professionnel|local commercial/i.test(N)?'c':(/non[- ]meubl|logement vide|location vide/i.test(N)?'v':(/meubl/i.test(N)?'m':'v'));
- f.loyer=String(bxN(g(new RegExp('loyer (?:mensuel )?(?:hors charges|principal|de base|initial)[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('montant (?:du|de) loyer[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('loyer[^0-9€]{0,80}?'+M,'i'))||g(/loyer[^0-9]{0,60}?(\d{2,4}(?:[.,]\d{2})?)(?![\d\s]*(?:%|\/|ans|mois|m))/i))||'');
- f.chg=String(bxN(g(new RegExp('(?:provisions? (?:pour|sur) charges|forfait de charges|(?<!hors )charges (?:locatives|récupérables|mensuelles))[^0-9€]{0,80}?'+M,'i')))||'');
- f.dep=String(bxN(g(new RegExp('d[ée]p[ôo]t de garantie[^0-9€]{0,110}?'+M,'i')))||'');
+ f.type=/bail commercial|code de commerce|bail professionnel|local commercial/i.test(N)?'c':(/locaux vides|logement nu|lou[ée] nu|location d['’]un logement nu|non[- ]meubl|logement vide|location vide/i.test(N)?'v':(/(?:location|bail|logement|contrat)\s+(?:de\s+)?meubl/i.test(N)?'m':'v'));
+ f.loyer=String(bxN(g(new RegExp('loyer (?:mensuel )?(?:hors charges|principal|de base|initial)[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('montant (?:du|de) loyer[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('loyer hc[^0-9€]{0,40}?'+M,'i'))||g(new RegExp('loyer[^0-9€]{0,80}?'+M,'i')))||'');
+ const tot=bxN(g(new RegExp('(?:loyer total mensuel|total mensuel)[\\s\\S]{0,120}?'+M,'i')));
+ f.chg=String(bxN(g(new RegExp('(?:provisions? (?:pour|sur) charges|forfait de charges|(?<!hors )charges (?:locatives|récupérables|mensuelles))[^0-9€]{0,80}?'+M,'i'))||g(new RegExp('provision mensuelle[\\s\\S]{0,300}?'+M,'i')))||(tot&&bxN(f.loyer)&&tot>bxN(f.loyer)?tot-bxN(f.loyer):'')||'');
+ f.dep=String(bxN(g(new RegExp('d[ée]p[ôo]t de garantie[\\s\\S]{0,260}?'+M,'i'))||g(/hors charges\]\s*:\s*(\d{2,4}(?:[.,]\d{2})?)/i))||'');
  f.surf=String(bxN(g(/(?:surface habitable|superficie habitable|surface)[^0-9]{0,40}?(\d{1,4}(?:[.,]\d{1,2})?)\s*m/i))||'');
- const dm=N.match(/dur[ée]e[^.]{0,90}?(\d+|un|deux|trois|six|neuf|douze)\s*(ans?|mois)/i);if(dm){const q=/^\d+$/.test(dm[1])?+dm[1]:(BX_W[dm[1].toLowerCase()]||0);f.dur=String(/an/i.test(dm[2])?q*12:q)}else f.dur='';
- f.deb=bxDate(g(new RegExp('(?:prend effet|prise d[’\']effet|[àa] compter du|commence le|date d[’\']effet|date de d[ée]but)[^0-9A-Za-z]{0,40}'+DT,'i')));if(f.deb&&f.deb<'1990-01-01')f.deb='';
+ const dm=N.match(/dur[ée]e[^.]{0,90}?(\d+|un|deux|trois|six|neuf|douze)\s*(ans?|mois)/i);if(dm){const q=/^\d+$/.test(dm[1])?+dm[1]:(BX_W[dm[1].toLowerCase()]||0);f.dur=String(/an/i.test(dm[2])?q*12:q)}else f.dur='';{const am=N.match(/(\d+)\s*ans?\s*\W{0,8}\s*(\d+)\s*ans?\s*\[?\s*minimum/i);if(am&&am[1]!==am[2])f.dur=''}
+ const d2=N.match(new RegExp('du\\s+'+DT+'\\s+au\\s+'+DT,'i')),de=g(new RegExp('date de prise d[’\']effet[^0-9]{0,60}'+DT,'i'))||(d2?d2[1]:'')||g(new RegExp('(?:commen[cç]ant [àa] courir le|prend effet le|commence le|date d[’\']effet|date de d[ée]but)[^0-9A-Za-z]{0,40}'+DT,'i'));
+ f.deb=bxDate(String(de).replace(/\s+/g,''));if(f.deb&&f.deb<'1990-01-01')f.deb='';
+ if(d2&&f.deb){const e=bxDate(d2[2].replace(/\s+/g,''));if(e&&e>f.deb){const a=new Date(f.deb),z=new Date(e);z.setDate(z.getDate()+1);const mo=(z.getFullYear()-a.getFullYear())*12+z.getMonth()-a.getMonth();if(mo>=6&&mo<=120)f.dur=String(mo)}}
  f.irl=/indice de r[ée]f[ée]rence des loyers|\bIRL\b|r[ée]vision (?:annuelle )?du loyer|r[ée]vis[ée]/i.test(N)?'1':'0';f.irlv=g(/(?:IRL|indice)[^0-9]{0,90}?(1\d{2}[.,]\d{2})/i);
- f.forfait=/forfait (?:de )?charges/i.test(N)?'1':'0';f.dpe=g(/classe(?: [ée]nergie| [ée]nerg[ée]tique)?\s*[:\-]?\s*([A-G])\b/i).toUpperCase();
+ f.forfait=/forfait (?:de )?charges\s*(?:de|d[’']un montant|:)\s*\d/i.test(N)?'1':'0';f.dpe=(g(/classe(?: [ée]nergie| [ée]nerg[ée]tique)?\s*[:\-]?\s*([A-G])\b/i)||g(/(?:niveau de performance du logement|diagnostic de performance [ée]nerg[ée]tique\])\s*(?:\[[^\]]*\])?\s*:\s*([A-G])\b/i)).toUpperCase();
+ f.soc=/\bSCI\b|soci[ée]t[ée]|\bSARL\b|\bSAS\b|personne morale\s*[:\]]*\s*(?:\[?x\]?|[xX☒])/.test(N)?'1':'0';
  f.an={dpe:/\bDPE\b|diagnostic de performance/i.test(N),erp:/[ée]tat des risques|\bERP\b|risques naturels/i.test(N),edl:/[ée]tat des lieux/i.test(N),notice:/notice d[’']information/i.test(N)};
- f.loc=g(/(?:LOCATAIRES?|PRENEURS?)\s*(?:\([^)]*\))?\s*:?\s*(?:M\.|Mme|Madame|Monsieur|Mlle)\s+([A-ZÉÈ][A-Za-zÀ-ÿ’' -]{2,50}?)(?=\s+(?:n[ée]e?|demeurant|domicili|de nationalit|,|\.|$))/);
+ const nm=x=>String(x||'').replace(/\s+/g,' ').trim();
+ f.loc=nm((T.match(/(?:du ou des locataires?|locataires?)[^\n]{0,60}\n\s*([A-ZÉÈ][A-ZÉÈ'’ -]{2,}(?:\s+[A-Z][a-zéèëï-]+)*)\s*\n/)||[])[1])||nm((T.match(/\bEt\s+(?:MR|M\.|MME|MLLE|Monsieur|Madame)\s+([A-ZÉÈ'’-]+(?:\s+[A-Za-zéèëï'’-]+)?)/)||[])[1])||nm((T.match(/LOCATAIRES?[^\n]{0,20}\n?[^\n]{0,60}?\b1\.\s*([A-ZÉÈ'’-]+\s+[A-Za-zéèëï-]+)/)||[])[1])||nm((N.match(/(?:LOCATAIRES?|PRENEURS?)\s*(?:\([^)]*\))?\s*:?\s*(?:M\.|Mme|Madame|Monsieur|Mlle)\s+([A-ZÉÈ][A-Za-zÀ-ÿ’' -]{2,50}?)(?=\s+(?:n[ée]e?|demeurant|domicili|de nationalit|,|\.|$))/)||[])[1]);
+ if(!f.loc||/locataire|bailleur|facultatif/i.test(f.loc))f.loc=bxTitleName(title);
  const adr=String(b&&b.adr||'').replace(/\b\d{5}\b.*$/,'').replace(/^\s*\d+\s*(?:bis|ter)?\s*/i,'').replace(/^(?:rue|avenue|boulevard|place|chemin|route|impasse|allée|quai|cours)\s+(?:de la |de l[’']|du |des |de |d[’'])?/i,'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  f.adrok=adr.length>=3?(N.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(adr)?'1':'0'):'';
  return f}
@@ -2574,7 +2582,7 @@ function bxChecks(b,l){const f=l.f,P=[],add=(lvl,txt,act)=>P.push({lvl,txt,act:a
  if(f.adrok==='0')add('warn','L’adresse du bien ne figure pas dans le bail.','Vérifiez que ce bail concerne bien ce logement (autre lot, autre immeuble ?).');
  if(loy&&dep){const mx=f.type==='m'?2:(f.type==='c'?99:1);if(f.type!=='c'&&dep>loy*mx+0.5)add('ko','Dépôt de garantie de '+eur(dep)+' : supérieur au maximum légal ('+mx+' mois de loyer hors charges, soit '+eur(loy*mx)+').','Le dépôt excédentaire est contestable : à rembourser ou à régulariser par avenant.');else if(dep<loy*mx*0.5&&f.type!=='c')add('info','Dépôt de garantie de '+eur(dep)+', inférieur au maximum autorisé ('+eur(loy*mx)+').','')}
  else if(!dep&&f.type!=='c')add('info','Dépôt de garantie non trouvé dans le bail.','À renseigner si le bail le prévoit.');
- if(dur){if(f.type==='v'&&dur<36)add('warn','Durée de '+dur+' mois pour une location vide : la durée minimale est de 3 ans (6 ans si le bailleur est une société).','Sauf motif légitime inscrit au bail (reprise pour habiter ou vendre), la durée est réputée portée à 3 ans.');
+ if(dur){if(f.type==='v'&&dur>=36&&dur<72&&f.soc==='1')add('info','Le bailleur semble être une société : la durée minimale du bail est de 6 ans, sauf pour une SCI familiale (entre parents et alliés jusqu’au 4e degré).','Vérifiez la nature de la société bailleresse : une durée de '+(dur/12)+' ans est valable seulement pour une SCI familiale.');if(f.type==='v'&&dur<36)add('warn','Durée de '+dur+' mois pour une location vide : la durée minimale est de 3 ans (6 ans si le bailleur est une société).','Sauf motif légitime inscrit au bail (reprise pour habiter ou vendre), la durée est réputée portée à 3 ans.');
   if(f.type==='m'&&dur<12&&dur!==9)add('warn','Durée de '+dur+' mois pour une location meublée : la durée minimale est de 1 an (9 mois pour un étudiant).','');
   if(f.type==='c'&&dur<108)add('info','Bail commercial de '+dur+' mois : la durée usuelle est de 9 ans (3-6-9).','Vérifiez qu’il s’agit bien d’un bail dérogatoire ou d’une durée voulue.')}
  if(f.deb&&dur){const e=new Date(f.deb);e.setMonth(e.getMonth()+dur);const end=bxIso(e);if(end<t)add('info','Bail arrivé à son terme le '+fDate(end)+' : en l’absence de congé, il se poursuit par tacite reconduction.','Vérifiez s’il a été renouvelé, reconduit ou s’il a fait l’objet d’un congé, et mettez à jour les informations du bien.')}
@@ -2605,11 +2613,17 @@ function bxGlobal(b){const L=(b.bax||{}).l||[],P=[],used={},seen={},add=p=>{if(!
 function bxDocs(b){return (b.docs||[]).filter(d=>d.pdf)}
 function bxIsBail(d){return d.grp==='Baux'||/bail|baux|locat|loyer|avenant/i.test(d.t||'')}
 async function bxImport(fs){const b=bCur();if(!b||!fs.length)return;toast('Enregistrement…');const f=bmStub(b.id),n0=f.d.length;try{window.__impAuto=1;await importFiles(fs,'Baux','bm:'+b.id)}catch(x){}window.__impAuto=0;const nw=f.d.slice(n0).filter(d=>d.pdf).map(d=>d.id);save();render();if(nw.length)bxGo(nw);else toast('Aucun document enregistré.')}
+async function bxReadDoc(b,d,forceOcr){const bl=await fget(d.id);if(!bl)throw new Error('fichier introuvable sur cet appareil');const file=new File([bl],(d.t||'bail')+'.pdf',{type:'application/pdf'});let txt='',ocr=0;
+ if(!forceOcr){try{txt=await dlgReadPdf(file);ocr=dlgReadPdf.ocr?1:0}catch(e){txt=''}}
+ let f=txt?bxRead(txt,b,d.t):null;
+ if(forceOcr||!txt||bxQual(txt)<.2||(f&&!f.loyer&&!f.deb)){toast('Lecture du scan par OCR (1 à 3 minutes)…');const t2=await dlgOcr(file),f2=bxRead(t2,b,d.t);if(f){Object.keys(f2).forEach(k=>{if(k!=='an'&&f2[k]!==''&&f2[k]!=null)f[k]=f2[k]});f.an=Object.assign({},f.an,f2.an)}else f=f2;txt=t2;ocr=1}
+ return {txt,f,ocr}}
+function bxAutoLot(b,f,d){const sf=bxN(f.surf),L=b.lt||[];let m=L.map((x,i)=>[i,num(x.s)]).filter(a=>sf&&a[1]&&Math.abs(a[1]-sf)<=0.6);if(m.length===1)return String(m[0][0]);const nl=L.findIndex(x=>x.n&&String(d.t||'').toLowerCase().includes(String(x.n).toLowerCase()));return nl>=0?String(nl):''}
 async function bxGo(ids){const b=bCur();if(!b||V.bxBusy)return;const D=bxDocs(b),sel=V.bxSel||{},use=ids?D.filter(d=>ids.includes(d.id)):D.filter(d=>sel[d.id]!==undefined?sel[d.id]:bxIsBail(d));if(!use.length){toast('Cochez au moins un bail.');return}
  b.bax=b.bax||{};b.bax.l=b.bax.l||[];let n=0,bad=0;
  for(let i=0;i<use.length;i++){const d=use[i];V.bxBusy='Lecture '+(i+1)+'/'+use.length+'…';if(V.btab==='k')render();
-  try{const bl=await fget(d.id);if(!bl)throw new Error('fichier introuvable sur cet appareil');const txt=await dlgReadPdf(new File([bl],(d.t||'bail')+'.pdf',{type:'application/pdf'})),f=bxRead(txt,b),old=b.bax.l.find(x=>x.src===d.id);
-   if(old){const lot=old.f.lot;old.f=Object.assign(f,{lot});old.txt=String(txt).replace(/\s+/g,' ').slice(0,15000);}else{const nl=(b.lt||[]).findIndex(x=>x.n&&String(d.t||'').toLowerCase().includes(String(x.n).toLowerCase()));b.bax.l.push({id:uid(),src:d.id,dn:d.t||'',f:Object.assign(f,{lot:nl>=0?String(nl):''}),at:isoT(),txt:String(txt).replace(/\s+/g,' ').slice(0,15000)})}n++}
+  try{const r=await bxReadDoc(b,d),f=r.f,old=b.bax.l.find(x=>x.src===d.id),lt0=bxAutoLot(b,f,d);
+   if(old){const lot=old.f.lot!==''&&old.f.lot!==undefined?old.f.lot:lt0;old.f=Object.assign(f,{lot});old.txt=String(r.txt).replace(/\s+/g,' ').slice(0,15000);old.ocr=r.ocr}else b.bax.l.push({id:uid(),src:d.id,dn:d.t||'',f:Object.assign(f,{lot:lt0}),at:isoT(),ocr:r.ocr,txt:String(r.txt).replace(/\s+/g,' ').slice(0,15000)});n++}
   catch(e){bad++;toast('« '+(d.t||'Document')+' » : '+(e&&e.message||'lecture impossible'))}}
  V.bxBusy='';save();render();toast(n?n+' bail'+(n>1?'s':'')+' lu'+(n>1?'s':'')+(bad?' ('+bad+' illisible'+(bad>1?'s':'')+')':'')+' : vérifiez les informations relevées.':'Aucun bail lu.')}
 const BXC={ko:['⛔','#c62828'],warn:['⚠️','#b26a00'],info:['ℹ️','#37506b'],ok:['✅','#1a7f37']};
@@ -2637,7 +2651,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a==='bxAdd'){b.bax=b.bax||{};b.bax.l=b.bax.l||[];b.bax.l.push({id:uid(),src:'m',dn:'Bail saisi à la main',f:{type:'v',lot:'',loyer:'',chg:'',dep:'',surf:'',dur:'',deb:'',irl:'1',forfait:'0',dpe:'',an:{dpe:1,erp:1,edl:1,notice:1},adrok:''},at:isoT()});save();render()}
  else if(a==='bxView'){const l=((b.bax||{}).l||[]).find(x=>x.id===id);if(l)(async()=>{try{const bl=await fget(l.src);if(!bl)throw new Error('fichier introuvable sur cet appareil');pdfView(new Blob([bl],{type:'application/pdf'}),l.dn||'Bail',false)}catch(e){toast('Ouverture impossible : '+(e&&e.message||''))}})()}
  else if(a==='bxCopy'){const l=((b.bax||{}).l||[]).find(x=>x.id===id);if(l&&l.txt){(navigator.clipboard?navigator.clipboard.writeText(l.txt):Promise.reject()).then(()=>toast('Texte copié : collez-le dans la conversation avec Claude.')).catch(()=>toast('Copie impossible : ouvrez « Texte lu dans le document » et copiez à la main.'))}}
- else if(a==='bxOcr'){const l=((b.bax||{}).l||[]).find(x=>x.id===id);if(l)(async()=>{try{const bl=await fget(l.src);if(!bl)throw new Error('fichier introuvable sur cet appareil');toast('Lecture par OCR…');const txt=await dlgOcr(new File([bl],'bail.pdf',{type:'application/pdf'})),f=bxRead(txt,b),lot=l.f.lot;l.f=Object.assign(f,{lot});l.txt=String(txt).replace(/\s+/g,' ').slice(0,15000);save();render();toast('Lecture terminée : vérifiez les informations.')}catch(e){toast('Lecture impossible : '+(e&&e.message||''))}})()}
+ else if(a==='bxOcr'){const l=((b.bax||{}).l||[]).find(x=>x.id===id);if(l)(async()=>{try{const r=await bxReadDoc(b,{id:l.src,t:l.dn},true),lot=l.f.lot;l.f=Object.assign(r.f,{lot});l.txt=String(r.txt).replace(/\s+/g,' ').slice(0,15000);l.ocr=1;save();render();toast('Lecture terminée : vérifiez les informations.')}catch(e){toast('Lecture impossible : '+(e&&e.message||''))}})()}
  else if(a==='bxDel'){if(b.bax&&b.bax.l){b.bax.l=b.bax.l.filter(x=>x.id!==id);save();render()}}
  else if(a==='bxRep'){const tt='Analyse des baux – '+(b.adr||b.ref||'bien'),it=[{t:tt,h:bxDoc(b)}];if(id==='prv'||id==='prt')prtDocs(it,tt,id==='prt');else exportDocs(it,id)}});
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
