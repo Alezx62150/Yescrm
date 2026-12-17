@@ -2559,7 +2559,7 @@ function bxRead(text,b){let N=String(text||'').replace(/\u00a0/g,' ').replace(/\
  f.dep=String(bxN(g(new RegExp('d[ée]p[ôo]t de garantie[^0-9€]{0,110}?'+M,'i')))||'');
  f.surf=String(bxN(g(/(?:surface habitable|superficie habitable|surface)[^0-9]{0,40}?(\d{1,4}(?:[.,]\d{1,2})?)\s*m/i))||'');
  const dm=N.match(/dur[ée]e[^.]{0,90}?(\d+|un|deux|trois|six|neuf|douze)\s*(ans?|mois)/i);if(dm){const q=/^\d+$/.test(dm[1])?+dm[1]:(BX_W[dm[1].toLowerCase()]||0);f.dur=String(/an/i.test(dm[2])?q*12:q)}else f.dur='';
- f.deb=bxDate(g(new RegExp('(?:prend effet|prise d[’\']effet|[àa] compter du|commence le|date d[’\']effet|date de d[ée]but|du)[^0-9A-Za-z]{0,40}'+DT,'i')));
+ f.deb=bxDate(g(new RegExp('(?:prend effet|prise d[’\']effet|[àa] compter du|commence le|date d[’\']effet|date de d[ée]but)[^0-9A-Za-z]{0,40}'+DT,'i')));if(f.deb&&f.deb<'1990-01-01')f.deb='';
  f.irl=/indice de r[ée]f[ée]rence des loyers|\bIRL\b|r[ée]vision (?:annuelle )?du loyer|r[ée]vis[ée]/i.test(N)?'1':'0';f.irlv=g(/(?:IRL|indice)[^0-9]{0,90}?(1\d{2}[.,]\d{2})/i);
  f.forfait=/forfait (?:de )?charges/i.test(N)?'1':'0';f.dpe=g(/classe(?: [ée]nergie| [ée]nerg[ée]tique)?\s*[:\-]?\s*([A-G])\b/i).toUpperCase();
  f.an={dpe:/\bDPE\b|diagnostic de performance/i.test(N),erp:/[ée]tat des risques|\bERP\b|risques naturels/i.test(N),edl:/[ée]tat des lieux/i.test(N),notice:/notice d[’']information/i.test(N)};
