@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v400</title>
+<title>YES CRM · v401</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2405,7 +2405,7 @@ ${col?`<p style='text-align:center'><img src="${col.u}" data-w="${col.w}" data-h
 <h3>Budget de l’opération</h3>${bdRows(fin)}
 ${c.E?`<h3>Financement</h3>${bdRows([['Apport personnel',c.ap?e(Math.round(c.ap)):'Aucun'],['Montant emprunté',e(Math.round(c.E))],['Durée',c.du+' ans'],['Taux du crédit',c.fe(c.tx)+' %'],['Assurance emprunteur',c.as?c.fe(c.as)+' % par an':''],['Mensualité'+(c.as?' (assurance incluse)':''),e(Math.round(c.M))],['Coût total du crédit (intérêts'+(c.as?' et assurance':'')+')',e(Math.round(c.cr))]])}`:''}
 <h3>Revenus et charges annuels</h3>${bdRows(ex)}
-<h3>Rentabilité</h3>${bdRows([['Rentabilité brute (loyers ÷ prix)',c.brut],['Rentabilité brute sur coût total',c.brutc],['Rentabilité nette de charges',c.netr],['Revenu net mensuel moyen',c.net?c.cash+' €':''],['Cash-flow mensuel après crédit',c.E&&c.an?(c.cf>=0?'+ ':'− ')+eur(Math.round(Math.abs(c.cf))):'']])}
+<h3>Rentabilité</h3>${bdRows([['Rentabilité brute sur coût total'+(c.tr?' (travaux inclus)':''),c.brutc],['Rentabilité brute (loyers ÷ prix d’achat'+(c.tr?', hors travaux, à titre indicatif':'')+')',c.brut],['Rentabilité nette de charges',c.netr],['Revenu net mensuel moyen',c.net?c.cash+' €':''],['Cash-flow mensuel après crédit',c.E&&c.an?(c.cf>=0?'+ ':'− ')+eur(Math.round(Math.abs(c.cf))):'']])}
 ${a.note?`<h3>Notre analyse</h3><p>${esc(a.note).replace(/\n/g,'<br>')}</p>`:''}
 <p style='font-size:9pt'>Document non contractuel, établi d’après les informations transmises par le vendeur et des hypothèses de calcul à valider. Il ne constitue pas un conseil fiscal ou financier.${c.E?' Simulation de crédit indicative, à confirmer par la banque ou le courtier.':''}</p>`}
 /* v338 : photos de la fiche accompagnement assemblées en une planche (mêmes proportions, espacement régulier) */
