@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v399</title>
+<title>YES CRM · v400</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2949,6 +2949,9 @@ function pvRows(b){if(!pvOn(b))return[];const c=pvCalc(b);if(!c.ok)return[];cons
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.pv)return;setTimeout(()=>{const b=bCur(),o=document.getElementById('pvres');if(b&&o)o.outerHTML=pvRes(b)},30)}));
 {const _a5=acDoc;acDoc=async function(b){let h=await _a5.apply(this,arguments);const R=pvRows(b);if(R.length){const t=`<h3>La plus-value possible</h3>${bdRows(R)}`,m='<h3>Notre analyse</h3>',i=h.indexOf(m);h=i>=0?h.slice(0,i)+t+h.slice(i):h.replace(/<p style='font-size:9pt'>/,t+"<p style='font-size:9pt'>")}return h}}
 {const _i5=bInvTab;bInvTab=function(b){const R=pvRows(b);return _i5.apply(this,arguments)+(R.length?`<div class='bsec'><h3>💎 Plus-value latente</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px;margin-top:6px'>Repris dans la fiche accompagnement. Modifiable dans l’onglet « Marché local ».</p></div>`:'')}}
+/* v400 : alerte quand le loyer de la fiche accompagnement n'est pas celui des lots du bien */
+{const _ba=bAccTab;bAccTab=function(b){let h=_ba.apply(this,arguments);try{const a=b.acc||{},m=bRent(b).m,v=num(a.loyer);if(String(a.loyer||'').trim()!==''&&m&&Math.abs(v-m)>m*.01){const w=`<div style='margin:8px 0;padding:10px 12px;border:1px solid #c8503c;border-radius:10px;background:rgba(200,80,60,.08)'><b>⚠️ Loyer différent de celui du bien.</b> La fiche utilise <b>${eur(v)}</b> par mois (saisi dans « Loyers totaux »), alors que les lots du bien totalisent <b>${eur(m)}</b>. La rentabilité en location pérenne part de ${eur(v)}. <div style='margin-top:6px'><button type='button' data-a='accRst'>Revenir au loyer du bien</button></div></div>`;h=h.replace("<div class='cgrid'><div><label>Client",w+"<div class='cgrid'><div><label>Client")}}catch(e){}return h}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="accRst"]');if(!t)return;const b=bCur();if(!b||!b.acc)return;delete b.acc.loyer;if(b.acc.gest!==undefined&&num(b.acc.gest)>=15){delete b.acc.gest}delete b.acc.vac;save();render();toast('Loyers du bien repris (gestion et vacance remises à vide).')});
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
 const DGX=[
 {k:'dpe',l:'DPE (performance énergétique)',m:120,def:'o',h:'Tous les logements. Valable 10 ans.'},
