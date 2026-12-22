@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v394</title>
+<title>YES CRM · v395</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2919,6 +2919,15 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  const c=cdCalc(b);if(!c.ok){toast('Renseignez d’abord le prix par nuit et l’occupation.');return}
  b.acc=b.acc||{};b.acc.loyer=String(Math.round(c.r.rev/12));b.acc.gest=String(Math.round((cdV(b,'cdPlat')+cdV(b,'cdConc'))*10)/10);b.acc.vac='0';save();toast('Fiche accompagnement mise à jour : CA courte durée '+eur(Math.round(c.r.rev/12))+' / mois, frais de plateforme et conciergerie en gestion. Les frais de ménage et de charges restent à ajouter dans les autres lignes.')});
 
+function cdRows(b){const c=cdCalc(b);if(!c.ok)return[];const f=n=>(Math.round(n*10)/10).toLocaleString('fr-FR'),E=n=>eur(Math.round(n)),R=[];
+ R.push(['Hypothèse courte durée',c.nuit+' € la nuit, '+f(c.occ)+' % d’occupation, séjour moyen de '+f(cdV(b,'cdSej')||3)+' nuits']);
+ R.push(['Chiffre d’affaires estimé',E(c.r.rev)+' par an ('+E(c.r.rev/12)+' par mois)']);
+ R.push(['Net avant impôt estimé',E(c.r.net)+' par an'+(c.P?' · rendement net '+f(c.netR)+' %':'')]);
+ if(c.ld.a>0){const d=c.r.net-c.ldNet;R.push(['Comparaison avec la location longue durée',(d>=0?'+':'')+E(d)+' par an (longue durée : '+E(c.ldNet)+' nets par an)']);if(c.occEq>0&&c.occEq<=100)R.push(['Seuil de rentabilité',f(c.occEq)+' % d’occupation à '+c.nuit+' € la nuit'])}
+ return R}
+{const _m=bMkt;bMkt=function(b){const h=_m.apply(this,arguments),R=cdRows(b);return R.length?h+`<div class='bsec'><h3>🏖️ Location courte durée (estimation)</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px'>Estimation avant impôt, à partir de prix relevés sur le secteur. Le temps de gestion n’est pas compté.</p></div>`:h}}
+{const _a3=acDoc;acDoc=async function(b){let h=await _a3.apply(this,arguments);const R=cdRows(b);if(R.length){const t=`<h3>La location courte durée</h3>${bdRows(R)}`,m='<h3>Notre analyse</h3>',i=h.indexOf(m);h=i>=0?h.slice(0,i)+t+h.slice(i):h.replace(/<p style='font-size:9pt'>/,t+"<p style='font-size:9pt'>")}return h}}
+{const _i3=bInvTab;bInvTab=function(b){const R=cdRows(b);return _i3.apply(this,arguments)+(R.length?`<div class='bsec'><h3>🏖️ Courte durée</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px;margin-top:6px'>Repris dans la fiche accompagnement. Modifiable dans l’onglet « Courte durée ».</p></div>`:'')}}
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
 const DGX=[
 {k:'dpe',l:'DPE (performance énergétique)',m:120,def:'o',h:'Tous les logements. Valable 10 ans.'},
