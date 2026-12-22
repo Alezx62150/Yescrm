@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v395</title>
+<title>YES CRM · v396</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2928,6 +2928,21 @@ function cdRows(b){const c=cdCalc(b);if(!c.ok)return[];const f=n=>(Math.round(n*
 {const _m=bMkt;bMkt=function(b){const h=_m.apply(this,arguments),R=cdRows(b);return R.length?h+`<div class='bsec'><h3>🏖️ Location courte durée (estimation)</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px'>Estimation avant impôt, à partir de prix relevés sur le secteur. Le temps de gestion n’est pas compté.</p></div>`:h}}
 {const _a3=acDoc;acDoc=async function(b){let h=await _a3.apply(this,arguments);const R=cdRows(b);if(R.length){const t=`<h3>La location courte durée</h3>${bdRows(R)}`,m='<h3>Notre analyse</h3>',i=h.indexOf(m);h=i>=0?h.slice(0,i)+t+h.slice(i):h.replace(/<p style='font-size:9pt'>/,t+"<p style='font-size:9pt'>")}return h}}
 {const _i3=bInvTab;bInvTab=function(b){const R=cdRows(b);return _i3.apply(this,arguments)+(R.length?`<div class='bsec'><h3>🏖️ Courte durée</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px;margin-top:6px'>Repris dans la fiche accompagnement. Modifiable dans l’onglet « Courte durée ».</p></div>`:'')}}
+/* ===== v396 : plus-value latente ===== */
+function pvCalc(b){const P=num(b.prix);let S=num(b.surf);if(!S)S=(b.lt||[]).reduce((a,l)=>a+mkNum(l.s),0);const dv=(b.mkt&&b.mkt.dvf)||{},mai=/maison/i.test(String(b.type||'')+' '+String(b.btype||'')),mk=(mai?dv.mai:dv.app)||dv.all||0,ov=num(b.plvM2),m2=ov||mk,src=ov?'prix saisi':(mk?'prix médian DVF 2025 de la commune':''),nt=b.acc&&String(b.acc.notaire||'').trim()!==''?num(b.acc.notaire):8;let trav=0,ts='';try{const t=bTravBud(b);trav=t.v||0;ts=t.src||''}catch(e){}
+ const fn=P*nt/100,cout=P+fn+trav,val=S*m2,pv=val-cout;return{P,S,m2,src,nt,trav,ts,fn,cout,val,pv,pct:cout?pv*100/cout:0,ok:!!(P&&S&&m2),mk,ovr:!!ov}}
+function pvRes(b){const c=pvCalc(b),f=n=>(Math.round(n*10)/10).toLocaleString('fr-FR'),E=n=>eur(Math.round(n));
+ if(!c.P)return `<div id='pvres' class='m'>Renseignez le prix d’achat dans la fiche du bien.</div>`;if(!c.S)return `<div id='pvres' class='m'>Renseignez la surface du bien (ou la surface des lots).</div>`;if(!c.m2)return `<div id='pvres' class='m'>Aucun prix au m² de marché : lancez l’analyse du marché ou saisissez un prix au m² cible ci-dessus.</div>`;
+ const g=c.pv>=0;return `<div id='pvres'><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0'>
+ <div class='card' style='padding:8px'><div class='m'>Coût de revient</div><b style='font-size:18px'>${E(c.cout)}</b><div class='m'>prix ${E(c.P)} + notaire ${E(c.fn)}${c.trav?' + travaux '+E(c.trav):''}</div></div>
+ <div class='card' style='padding:8px'><div class='m'>Valeur estimée</div><b style='font-size:18px'>${E(c.val)}</b><div class='m'>${c.S} m² × ${c.m2.toLocaleString('fr-FR')} €/m²</div></div>
+ <div class='card' style='padding:8px;border-color:${g?'#3c9f5a':'#c8503c'}'><div class='m'>Plus-value latente</div><b style='font-size:18px;color:${g?'#2e8a4a':'#c8503c'}'>${g?'+':''}${E(c.pv)}</b><div class='m'>${g?'+':''}${f(c.pct)} % du coût de revient</div></div></div>
+ <div class='m'>Prix au m² retenu : ${c.src}.${c.trav?' Travaux : '+esc(c.ts)+'.':' Aucun budget travaux renseigné.'} Estimation indicative avant impôt sur la plus-value, hors frais de vente et d’agence.</div></div>`}
+function pvRows(b){const c=pvCalc(b);if(!c.ok)return[];const f=n=>(Math.round(n*10)/10).toLocaleString('fr-FR'),E=n=>eur(Math.round(n));return[['Coût de revient',E(c.cout)+' (prix '+E(c.P)+', notaire '+E(c.fn)+(c.trav?', travaux '+E(c.trav):'')+')'],['Valeur estimée du bien',E(c.val)+' ('+c.S+' m² × '+c.m2.toLocaleString('fr-FR')+' €/m²)'],['Plus-value latente possible',(c.pv>=0?'+':'')+E(c.pv)+' ('+(c.pv>=0?'+':'')+f(c.pct)+' %)']]}
+{const _m4=bMkt;bMkt=function(b){const h=_m4.apply(this,arguments);if(!num(b.prix))return h;return h+`<div class='bsec'><h3>💎 Plus-value latente</h3><div class='cgrid'><div><label>Prix de revente cible au m² (facultatif, sinon prix du marché)</label><input data-bf='plvM2' data-pv='1' inputmode='decimal' placeholder="${esc(String(pvCalc(b).mk||''))}" value="${esc(b.plvM2||'')}"></div></div>${pvRes(b)}</div>`}}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.pv)return;setTimeout(()=>{const b=bCur(),o=document.getElementById('pvres');if(b&&o)o.outerHTML=pvRes(b)},30)}));
+{const _a5=acDoc;acDoc=async function(b){let h=await _a5.apply(this,arguments);const R=pvRows(b);if(R.length){const t=`<h3>La plus-value possible</h3>${bdRows(R)}`,m='<h3>Notre analyse</h3>',i=h.indexOf(m);h=i>=0?h.slice(0,i)+t+h.slice(i):h.replace(/<p style='font-size:9pt'>/,t+"<p style='font-size:9pt'>")}return h}}
+{const _i5=bInvTab;bInvTab=function(b){const R=pvRows(b);return _i5.apply(this,arguments)+(R.length?`<div class='bsec'><h3>💎 Plus-value latente</h3>${R.map(r=>`<div class='rw'><span><b>${esc(r[0])} :</b> ${esc(r[1])}</span></div>`).join('')}<p class='m' style='font-size:12px;margin-top:6px'>Repris dans la fiche accompagnement. Modifiable dans l’onglet « Marché local ».</p></div>`:'')}}
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
 const DGX=[
 {k:'dpe',l:'DPE (performance énergétique)',m:120,def:'o',h:'Tous les logements. Valable 10 ans.'},
