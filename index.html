@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v411</title>
+<title>YES CRM · v412</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -936,7 +936,7 @@ function vHome(){
  const h=new Date().getHours(),hi=h<18?'Bonjour':'Bonsoir',me=((S.set||{}).me||'').trim(),fn=me.split(/\s+/)[0],dt=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const nhc=(a,ic,n,t,s)=>`<button type='button' class='nhc' data-a='${a}'><span class='nhi'>${nIc(ic,22)}</span><span class='nhn'>${n}</span><span class='nht'>${t}</span><span class='nhs'>${s}</span></button>`;
  return `<div class='nhtop'><div><h1 class='nhh'>${hi}${fn?' '+esc(fn):''}</h1><p class='nhd'>${esc(dt.charAt(0).toUpperCase()+dt.slice(1))}</p></div><div class='nhr'><div class='nhseg'><button type='button' data-a='mode' data-id='v' class='${V.mode==='l'?'':'on'}'>CRM Transaction</button><button type='button' data-a='mode' data-id='l' class='${V.mode==='l'?'on':''}'>CRM Location</button></div><span class='m' style='font-weight:600'>${me?esc(me):"<a data-a='settings' style='cursor:pointer;text-decoration:underline'>Indiquer mon nom</a>"}</span><button type='button' data-a='${window.__WEB?"logout":locked()?"secLock":"noLock"}' style='padding:6px 12px;font-weight:400'>⏻ Se déconnecter</button></div></div>${newsBox()}${esnBox()}${dgHomeBox()}${bkBanner()}
- ${meBox()}${ivBox()}${msgBox()}${evBox()}${todayBox()}${relBox()}<div class='nhg nh${MD()==='l'?5:7}'>${nhc('dossiers','folder',nf,MD()==='l'?'Dossiers de location':'Dossiers de vente','en cours')}${nhc('biens','bldg',nb,'Biens','fiche'+(nb>1?'s':''))}${nhc('contacts','card',nc,'Contacts','fiche'+(nc>1?'s':''))}${nhc('agenda','cal',na,'Agenda','rendez-vous à venir')}${MD()==='l'?'':nhc('dch','tools',(S.dch||[]).length,'Demande de chiffrage','à envoyer à Works')}${MD()==='l'?'':nhc('acHm','bldg',(S.b||[]).filter(x=>x.st==='Hors mandat'&&!x.arch).length,'Fiche accompagnement','bien hors mandat')}<button type='button' class='nhc ymt' data-a='meth'><img src='methode-tile.webp' alt=''><span class='ymtt'>Notre façon de travailler</span><span class='ymts'>Chaque immeuble audité en 12 points</span></button></div>
+ ${meBox()}${ivBox()}${msgBox()}${evBox()}${todayBox()}${relBox()}<div class='nhg nh${MD()==='l'?5:7}'>${nhc('dossiers','folder',nf,MD()==='l'?'Dossiers de location':'Dossiers de vente','en cours')}${nhc('biens','bldg',nb,'Biens','fiche'+(nb>1?'s':''))}${nhc('contacts','card',nc,'Contacts','fiche'+(nc>1?'s':''))}${nhc('agenda','cal',na,'Agenda','rendez-vous à venir')}${MD()==='l'?'':nhc('dch','tools',(S.dch||[]).length,'Demande de chiffrage','à envoyer à Works')}${MD()==='l'?'':nhc('acHm','bldg',(S.b||[]).filter(x=>x.st==='Hors mandat'&&!x.arch).length,'Fiche accompagnement libre','sans bien enregistré')}<button type='button' class='nhc ymt' data-a='meth'><img src='methode-tile.webp' alt=''><span class='ymtt'>Notre façon de travailler</span><span class='ymts'>Chaque immeuble audité en 12 points</span></button></div>
  ${MD()==='l'?'':objHome()}${MD()==='l'?gestSoon():honHome()}${agHome()}<div class='bar' style='margin-top:14px'>${locked()?"<button data-a='secLock'>🔒 Verrouiller</button>":''}<button data-a='modeloLink' title='Changer l’adresse ouverte par le lien Modelo'>🔗 Lien Modelo</button><button data-a='socLink' data-k='fb' title='Adresse de la page Facebook'>🔗 Facebook</button><button data-a='socLink' data-k='ig' title='Adresse du compte Instagram'>🔗 Instagram</button><button data-a='hektorLink' title='Changer l’adresse ouverte par le lien Hektor'>🔗 Lien Hektor</button></div>`}
 const AGS=['Signature du compromis / promesse de vente','Fin du délai de rétractation','Conditions suspensives de prêt','Obtention du prêt','Purge du droit de préemption','Remise des clés','Signature de l’acte définitif','Diagnostics à fournir'];
 const agRel=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(new Date().toDateString()))/864e5);return[n,n===0?'aujourd’hui':n===1?'demain':n>1?'dans '+n+' j':'il y a '+(-n)+' j']};
@@ -4442,6 +4442,15 @@ function ocDlg(fid){const SA=!fid,fo=S.f.find(x=>x.id===fid)||{id:'',name:'',bie
   const d={id:uid(),t:'Offre d’achat – '+(v('oca')||'confrère'),h:h,u:today(),cat:'p',grp:'Offres d’achat',code:'OFA',st:'Brouillon'};
   if(!S.cats.some(c=>c.n==='Offres d’achat'))S.cats.push({n:'Offres d’achat',t:'p'});
   f.d.push(d);save();o.remove();V.tab='p';toast('Offre créée dans le dossier.');go('edit',f.id,d.id)}}
+function acHmDlg(){const old=document.getElementById('achov');if(old)old.remove();
+ const L=(S.b||[]).filter(x=>x.st==='Hors mandat'&&!x.arch);
+ const o=document.createElement('div');o.id='achov';o.style.cssText='position:fixed;inset:0;background:rgba(40,25,20,.5);z-index:9999;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center';
+ o.innerHTML=`<div style='background:var(--sf,#fff);border-radius:14px;max-width:640px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><h2 style='margin:0 0 4px'>💼 Fiche accompagnement libre</h2><p class='m' style='margin:0 0 10px'>Pour un bien que vous n’avez pas en portefeuille : la fiche part vide, vous saisissez l’adresse, le prix, les loyers et les travaux. Rien n’est repris d’un autre bien.</p><div class='bar' style='margin:0 0 10px'><button class='p' id='achn'>➕ Nouvelle fiche libre</button></div>${L.length?`<h3 style='margin:8px 0'>Mes fiches libres (${L.length})</h3>`+L.map((b,i)=>`<div class='rw' style='gap:8px;align-items:center'><span style='flex:1;cursor:pointer' data-aco='${i}'><b>${esc(b.adr||b.titre||'Fiche sans adresse')}</b><br><span class='m'>${esc(fDate(b.ca)||'')}${b.prix?' · '+esc(eur(num(b.prix))):''}</span></span><button data-acd='${i}' title='Retirer cette fiche de la liste'>✕</button></div>`).join(''):`<p class='m'>Aucune fiche libre pour l’instant.</p>`}<div class='bar' style='margin-top:10px'><button id='achx'>Fermer</button></div></div>`;
+ document.body.appendChild(o);o.querySelector('#achx').onclick=()=>o.remove();
+ o.querySelector('#achn').onclick=()=>{const b=bNew({st:'Hors mandat',titre:'Fiche accompagnement libre',ref:'Libre'});V.btab='a';save();o.remove();go('bien',b.id)};
+ o.addEventListener('click',e=>{if(e.target===o){o.remove();return}const op=e.target.closest('[data-aco]'),dl=e.target.closest('[data-acd]');
+  if(op){const b=L[+op.dataset.aco];o.remove();V.btab='a';go('bien',b.id)}
+  else if(dl){const b=L[+dl.dataset.acd];if(!confirm('Retirer cette fiche libre ?'))return;b.arch=true;save();acHmDlg();render()}})}
 function ofHist(){const old=document.getElementById('ofhov');if(old)old.remove();
  const L=[];(S.f||[]).forEach(f=>(f.d||[]).forEach(d=>{if(d.code==='OFA'||d.grp==='Offres d’achat'||/^offre d.achat/i.test(d.t||''))L.push({f,d})}));
  L.sort((a,b)=>String(b.d.u||'').localeCompare(String(a.d.u||'')));
@@ -8343,7 +8352,7 @@ document.addEventListener('click',e=>{
  else if(a==='bRdvX'){V.brdv='';render()}
  else if(a==='bNoop'){}
  else if(a==='bCpTxt'){bCp(el.dataset.t||'')}
- else if(a==='acHm'){const b=bNew({st:'Hors mandat',titre:'Bien hors mandat'});V.btab='a';save();go('bien',b.id);toast('Bien hors mandat créé : complétez la fiche accompagnement.')}
+ else if(a==='acHm'){acHmDlg()}
  else if(a==='bVisGo'){V.brdv='';V.btab='v';V.pn_vi=true;V.pn_mt=true;V.pn_wk=true;go('bien',id)}
  else if(a==='dtab'){V.dtab=id;render()}
  else if(a==='rdPlay'){rdPlay()}
