@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v408</title>
+<title>YES CRM · v409</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -6473,6 +6473,7 @@ function impKind(txt){
  const h=impSp(txt.slice(0,6000)).toUpperCase();
  if(/MANDAT\s+DE\s+G[ÉE]RANCE|MANDAT\s+DE\s+GESTION\s+LOCATIVE/.test(h.slice(0,2500)))return 'mg';
  if(/BAIL\s+(DE\s+)?(LOCATION|COLOCATION|MOBILIT|D['’]HABITATION|MEUBL)/.test(h.slice(0,1800)))return 'bail';
+ if(/MANDAT\s+DE\s+VENTE|MANDAT\s+(EXCLUSIF|SIMPLE|SEMI)/.test(h.slice(0,700))&&!/(COMPROMIS|PROMESSE)\s+(UNILAT[ÉE]RALE\s+|SYNALLAGMATIQUE\s+)?(DE\s+VENTE|D['’]ACHAT)\s*(N°|-|$)/.test(h.slice(0,300)))return 'mandat';
  if(/PROMESSE\s+(UNILAT[ÉE]RALE|SYNALLAGMATIQUE)\s+DE\s+VENTE|COMPROMIS\s+DE\s+VENTE|PROMESSE\s+DE\s+VENTE/.test(h)&&!/MANDAT\s+DE\s+VENTE\s+(SANS\s+EXCLUSIVIT|EXCLUSIF)/.test(h))return 'compromis';
  if(/MANDAT\s+(DE\s+VENTE|EXCLUSIF|SIMPLE)/.test(h))return 'mandat';
  if(/PROMESSE|COMPROMIS/.test(h))return 'compromis';
@@ -6510,6 +6511,11 @@ function impOrg(blk){
  const tel=(S.match(/T[ée]l[ée]phones?\s*:\s*([\d\s.+\-]{8,})/i)||[])[1],mail=(S.match(/Adresses?\s+[ée]lectroniques?\s*:\s*(\S+@\S+)/i)||[])[1];
  if(tel)o.tel=impSp(tel);if(mail)o.email=mail;
  return o}
+function impNomPrenom(txt,mail){const t=impSp(txt).split(' ').filter(Boolean);if(t.length<2||t.some(w=>w.length>1&&/^[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'’\-]+$/.test(w)))return impNameAny(txt);
+ const nz=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,''),loc=String(mail||'').split('@')[0].split(/[^A-Za-z]+/).map(nz).filter(Boolean);
+ const i0=loc.indexOf(nz(t[0])),i1=loc.indexOf(nz(t[1]));
+ if(i0>=0&&(i1<0||i0<i1))return{prenom:t[0],nom:t.slice(1).join(' ')};
+ return{nom:t[0],prenom:t.slice(1).join(' ')}}
 /* --- Mandat de vente --- */
 function impMandat(T){
  const S=impSp(T),r={kind:'mandat',vendeurs:[],warn:[]};
@@ -6517,7 +6523,11 @@ function impMandat(T){
  r.mtype=/SANS\s+EXCLUSIVIT/i.test(S.slice(0,1500))?'simple':/EXCLUSIF/i.test(S.slice(0,1500))?'exclusif':'';
  m=S.match(/Adresse des biens\s*:\s*(.+?)\s*\.\s*(?:Description|D[ée]signation|[A-Z])/);
  if(m){const a=impSp(m[1]),z=a.match(/^(.*?)[\s,]+(\d{5})\s+(.+)$/);r.bien=z?impAddr(z[1],z[2],z[3]):a}
+ if(!r.bien){m=S.match(/\bsitu[ée]e?\s+(\d+[^.]{3,120}?\b\d{5}\s+[^.]{2,60}?)\s*\./i);if(m){const a=impSp(m[1]),z=a.match(/^(.*?)[\s,]+(\d{5})\s+(.+)$/);r.bien=z?impAddr(z[1].replace(/(^|[\s\-'’])([a-zà-ÿ])/g,(x,p,q)=>p+q.toUpperCase()),z[2],z[3]):a}}
  m=S.match(/propos[ée]s?\s+au\s+prix\s+de\s+[^()]*\(\s*([\d\s.,]+)\s*€/i);if(m)r.prix=impNum(m[1]);
+ if(!r.prix){m=S.match(/Pour un prix de\s*\(€\)\s*:\s*([\d\s.,]+?)\s*€/i);if(m)r.prix=impNum(m[1])}
+ if(!r.honTTC&&!r.honHT){m=S.match(/nos honoraires seront de\s*:\s*([\d\s.,]+?)(?:\s*€|\s*\.|\s+[A-Za-z])/i);if(m){r.honTTC=impNum(m[1]);r.warn.push('Honoraires lus : '+impEur(r.honTTC)+' (TTC supposé : le mandat ne précise pas HT ou TTC).')}}
+ if(!r.honPay){m=S.match(/honoraires sont en principe [àa] la charge\s*:\s*(acqu[ée]reurs?|vendeurs?)/i)||S.match(/R[ée]mun[ée]ration [àa] la charge\s+(acqu[ée]reurs?|vendeurs?)/i);if(m)r.honPay=/acq/i.test(m[1])?'acq':'ven'}
  m=S.match(/\(\s*([\d\s.,]+)\s*€\s*TTC\s*\)/i);if(m)r.honTTC=impNum(m[1]);
  m=S.match(/\(\s*([\d\s.,]+)\s*€\s*HT\s*\)/i);if(m)r.honHT=impNum(m[1]);
  m=S.match(/r[ée]mun[ée]ration du MANDATAIRE sera [àa] la charge (?:de l['’]?|du |des )?\s*(acqu[ée]reurs?|vendeurs?|mandants?)/i);
@@ -6538,7 +6548,7 @@ function impMandat(T){
  segs.forEach((s,k)=>{
   const p=s.match(/^(Monsieur|Madame|Mademoiselle)\s+(.+?)\s+n[ée]e?\s+le\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+[àa]\s+(.+?)\s*,\s*de\s+nationalit[ée]\s+([^\s,]+)\s*,?\s*([^,]*?)\s*,/i);
   if(!p)return;
-  const nn=impNameAny(p[2]),surname=nn.nom,given=nn.prenom;
+  const nn=impNomPrenom(p[2],mails[k]||mails[0]||''),surname=nn.nom,given=nn.prenom;
   r.vendeurs.push({civ:p[1]==='Monsieur'?'Monsieur':'Madame',prenom:given,nom:surname,naiss:impIso(p[3]),lieu:impTitle(p[4]),nat:p[5].toLowerCase(),prof:impSp(p[6]).replace(/^et$/i,''),adr,tel:tels[k]||'',email:mails[k]||'',matri:mat})});
  if(!r.vendeurs.length){/* modèle « né le 05 Août 1975 à Béthune marié… demeurant au … » */
   const MO={janvier:1,'février':2,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,'août':8,aout:8,septembre:9,octobre:10,novembre:11,'décembre':12,decembre:12};
