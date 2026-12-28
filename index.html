@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v422</title>
+<title>YES CRM · v423</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4583,10 +4583,12 @@ function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('
  else if(d.twph&&r){twPhoto(r)}
  else if(d.twwa&&r){const pr=r.prenom||'';window.open('https://wa.me/'+waN(dvTel(r.tel))+'?text='+encodeURIComponent('Bonjour'+(pr?' '+pr:'')+',\n\nNous avons bien reçu votre demande ('+(r.nature||'travaux')+'). Nous la traitons sous '+(r.urgent?'48':'72')+' heures et revenons vers vous pour organiser l’intervention.\n\nYES Immobilier – Béthune '+YT2),'_blank')}
  else if(d.twdel&&r){if(!confirm('Supprimer cette demande et ses photos ? Cette action est définitive.'))return;(async()=>{try{if((r.photos||[]).length)await window.SB.storage.from('travaux').remove(r.photos);const x=await window.SB.from('crm_travaux').delete().eq('id',r.id);if(x.error)throw x.error;TW.rows=TW.rows.filter(y=>y.id!==r.id);twPaint()}catch(er){toast('Suppression impossible.')}})()}}
+function twMail(to,su,body){if(typeof MC!=='undefined'&&MC&&typeof M!=='undefined'){TW.show=false;twPaint();as();M.fid=null;if(M.nav==='folder'){M.nav='inbox';M.q='in:inbox'}M.th=null;M.img=false;M.filing=false;M.err='';M.cur={compose:true,msgs:[],open:new Set(),subject:''};M.comp={to:to||'',subject:su,body,reply:null,busy:false,msg:'',url:''};go('mail');if(!M.init)mailStart();else mailSearch();toast('Relisez puis cliquez sur Envoyer. Retour : menu Demandes de travaux.');return}
+ gmailCompose(to,su,body)}
 async function twPhoto(r){const pr=r.prenom||'',su='Votre demande de travaux – photos nécessaires',
  body='Bonjour'+(pr?' '+pr:'')+',\n\nNous avons bien reçu votre demande de travaux ('+(r.nature||'travaux')+') concernant le logement situé '+(r.adresse||'')+'.\n\nMerci d’envoyer des photos pour la prise en charge de votre dossier : sans photos, nous ne pouvons pas traiter votre demande. Vous pouvez les envoyer en réponse à ce message, ou refaire votre demande avec photos sur https://crm.yes-immobilier.com/signaler.html\n\nCordialement,\nYES Immobilier – Béthune '+YT2;
  try{await twSave(r,{statut:'refusé – manque photos'})}catch(e){toast('Statut non enregistré.')}
- if(r.email)gmailCompose(r.email,su,body);else if(r.tel)window.open('https://wa.me/'+waN(dvTel(r.tel))+'?text='+encodeURIComponent(body),'_blank');else toast('Ni e-mail ni téléphone sur cette demande.');
+ if(r.email)twMail(r.email,su,body);else if(r.tel)window.open('https://wa.me/'+waN(dvTel(r.tel))+'?text='+encodeURIComponent(body),'_blank');else toast('Ni e-mail ni téléphone sur cette demande.');
  toast('Statut : refusé – manque photos.');twPaint()}
 async function twPdf(r,rp){const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),W=595,H=842,M=48,col=rgb(.66,.35,.23),gr=rgb(.4,.35,.32),ink=rgb(.15,.12,.1);
  const fx=t=>String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x0a\x20-\x7e\u00a1-\u00ff\u20ac]/g,'');
@@ -4629,7 +4631,7 @@ function twRepDlg(r){const old=document.getElementById('twrep');if(old)old.remov
  q('#twdl').onclick=async()=>{const by=await build(true);if(!by)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([by],{type:'application/pdf'}));a.download=fn();document.body.appendChild(a);a.click();a.remove()};
  q('#tws').onclick=async()=>{const by=await build(true);if(!by)return;o.remove();TW.show=false;twPaint();sgOpen('');await sgLoad(by.buffer.slice(by.byteOffset,by.byteOffset+by.byteLength),fn())};
  q('#twml').onclick=async()=>{const by=await build(true);if(!by)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([by],{type:'application/pdf'}));a.download=fn();document.body.appendChild(a);a.click();a.remove();
-  const v=get();gmailCompose('','Demande de travaux – '+(r.adresse||''),'Bonjour'+(v.prop?' '+v.prop:'')+',\n\nVotre locataire nous a signalé un problème ('+(r.nature||'travaux')+') dans le logement situé '+(r.adresse||'')+'.\n\nVous trouverez ci-joint notre rapport'+(v.mt?', avec une estimation à '+v.mt+' € TTC':'')+'. Merci de nous le retourner signé (« Bon pour accord ») afin que nous puissions lancer la réparation'+(r.urgent?' dans les plus brefs délais, la situation étant urgente':'')+'.\n\nCordialement,\nYES Immobilier – Béthune '+YT2);
+  const v=get();twMail('','Demande de travaux – '+(r.adresse||''),'Bonjour'+(v.prop?' '+v.prop:'')+',\n\nVotre locataire nous a signalé un problème ('+(r.nature||'travaux')+') dans le logement situé '+(r.adresse||'')+'.\n\nVous trouverez ci-joint notre rapport'+(v.mt?', avec une estimation à '+v.mt+' € TTC':'')+'. Merci de nous le retourner signé (« Bon pour accord ») afin que nous puissions lancer la réparation'+(r.urgent?' dans les plus brefs délais, la situation étant urgente':'')+'.\n\nCordialement,\nYES Immobilier – Béthune '+YT2);
   q('#twmsg').textContent='Le PDF vient d’être téléchargé : joignez-le à l’e-mail qui s’ouvre.'};
  const bi=q('#twbi');if(bi)bi.onclick=()=>{o.remove();TW.show=false;twPaint();go('bien',bien.id)}}
 const TCATS=['Locataire · Identité','Locataire · Domicile','Locataire · Emploi','Locataire · Revenus','Locataire · Garant','Locataire · Assurance','Locataire · Visale','Locataire · Autres'],PCATS=['Propriétaire · Identité','Propriétaire · Titre de propriété','Propriétaire · Taxe foncière et charges','Propriétaire · RIB','Propriétaire · Autres'];
