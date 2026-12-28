@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v407</title>
+<title>YES CRM · v408</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -6859,7 +6859,7 @@ async function importFiles(files,gc,fid){const f=fid?FF(fid):F(),g=gc||'Divers';
  save();V.msg=n+(n>1?' documents importés':' document importé')+mm+(bad.length?' · échec : '+bad.join(', '):'');render();
  if(mpdf&&!window.__impAuto&&!((f.vids||[]).length)&&typeof impStart==='function'){window.__impAuto=1;setTimeout(async()=>{try{await impStart(mpdf,f.id)}catch(e){}window.__impAuto=0},300)}}
 function guessCat(n){n=norm(n);return /mandat/.test(n)?'Mandat':/compromis|promesse|avant.?contrat|offre/.test(n)?'Compromis':/diagnostic|\bdpe\b|amiante|plomb/.test(n)?'Diagnostics':/\bbail\b|baux|avenant/.test(n)?'Baux':/attestation/.test(n)?'Attestation':/convocation/.test(n)?'Convocation':/\bacte\b|vente/.test(n)?'Acte de vente':/annexe/.test(n)?'Annexes':'Divers'}
-async function impAuto(files,g){const fid=V.fid;if(!g){let n=0;const msgs=[];for(const f of files){await importFiles([f],guessCat(f.name),fid);msgs.push(V.msg)}V.msg=files.length+(files.length>1?' fichiers importés':' fichier importé')+', classés automatiquement par nom ('+msgs.map(m=>m.replace(/^.*?\d+ documents? importés?/,'').trim()).filter(Boolean).join(' ')+')'.replace(/\(\)/,'');if(/\(\)$/.test(V.msg))V.msg=V.msg.replace(/ \(\)$/,'');render();return}importFiles(files,g,fid)}
+async function impAuto(files,g){const fid=V.fid;if(!g){let n=0;const msgs=[];for(const f of files){let gc=guessCat(f.name);if(/\.pdf$/i.test(f.name)&&gc!=='Mandat'){try{const tx=await pdfTextOf(f,2);if(/mandat\s+(de\s+vente|exclusif|simple|semi|n\s*[°o:.])/i.test(tx)&&!/promesse\s+(unilat|synall)|compromis\s+de\s+vente/i.test(tx.slice(0,1500)))gc='Mandat'}catch(e){}}await importFiles([f],gc,fid);msgs.push(V.msg)}V.msg=files.length+(files.length>1?' fichiers importés':' fichier importé')+', classés automatiquement par nom ('+msgs.map(m=>m.replace(/^.*?\d+ documents? importés?/,'').trim()).filter(Boolean).join(' ')+')'.replace(/\(\)/,'');if(/\(\)$/.test(V.msg))V.msg=V.msg.replace(/ \(\)$/,'');render();return}importFiles(files,g,fid)}
 ['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(V.v!=='folder'||!e.dataTransfer||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();if(ev==='drop'){const fl=[...e.dataTransfer.files].filter(f=>/\.(pdf|docx|txt|html?)$/i.test(f.name));if(fl.length)impAuto(fl,'')}}));
 function markDirty(){V.dirty=true;const s=$('#st');if(s)s.hidden=false}
 function saveD(){
