@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v418</title>
+<title>YES CRM · v419</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -3504,14 +3504,25 @@ function dvCal(t){t=String(t||'').replace(/\[\]\([^)]*\)/g,' ').replace(/\s+/g,'
  const q=g(/Questions:\s*(.*?)(?:\s+View event in Calendly|\s+#{2,}|$)/i),tel=(q.match(/T[ée]l[ée]phone\s*:?\s*(\+?[\d ().-]{9,})/i)||[])[1]||'',d={name:nm,email:em,telephone:tel.trim()};
  const rec=q.split('|').map(s=>s.trim());rec.forEach(s=>{let m;if((m=s.match(/(?:R[ée]capitulatif du dossier\s*)?Bien\s*:\s*(.+)/i)))d.bien=m[1];else if((m=s.match(/^Occupants\s*:\s*(.+)/i)))d.occupants=m[1];else if((m=s.match(/^Situation\s*:\s*(.+)/i)))d.situation=m[1];else if((m=s.match(/^Revenus du foyer\s*:\s*(.+)/i)))d.revenus_foyer=m[1];else if((m=s.match(/^Garant\s*:\s*(.+)/i)))d.garant=m[1];else if((m=s.match(/^Entr[ée]e souhait[ée]e\s*:\s*(.+)/i)))d.date_entree=m[1]});
  return {d,slot:dvConv(+dm[5],mo,+dm[3],+dm[1],+dm[2],dm[6])}}
+/* ===== v419 : réservations Google Agenda (page « Visite de biens ») ===== */
+const DVM3={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,janv:1,'févr':2,fev:2,avr:4,juil:7,'août':8,aou:8,sept:9,'déc':12};
+function dvGoogle(t){t=String(t||'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ');
+ const pr=t.match(/(?:R[ée]serv[ée] par|Booked by)\s+(.+?)\s+([^\s@]+@[^\s@]+\.[a-z]{2,})\s*(\+?[\d][\d ().-]{7,})?/i);if(!pr)return null;
+ let y,mo,d,h,mi,m;const MM=x=>{x=x.toLowerCase();return DVMOIS[x]||DVM3[x.slice(0,4)]||DVM3[x.slice(0,3)]};
+ if((m=t.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\s*[⋅·•]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i))){mo=MM(m[1]);d=+m[2];y=+m[3];h=+m[4]%12+(/pm/i.test(m[6])?12:0);mi=+(m[5]||0)}
+ else if((m=t.match(/(\d{1,2})\s+([A-Za-zéû]{3,9})\.?\s+(\d{4})\s*[⋅·•]\s*(\d{1,2}):(\d{2})/i))){mo=MM(m[2]);d=+m[1];y=+m[3];h=+m[4];mi=+m[5]}
+ if(!mo||!d||!y)return null;const lab=(t.match(/\(([^)]*(?:Time|heure|CET|CEST)[^)]*)\)/i)||[])[1]||'';
+ return {d:{name:pr[1].trim(),email:pr[2].trim(),telephone:(pr[3]||'').trim()},slot:dvConv(y,mo,d,h,mi,lab)}}
 async function dvLoad(){DVS.busy=true;DVS.err='';dvPaint();
  try{if(!GMT||Date.now()>GMX)await gmConnect();
-  const q1=encodeURIComponent('from:notifications@calendly.com subject:"New Event" newer_than:180d'),q2=encodeURIComponent('from:notify@web3forms.com subject:"demande de visite" newer_than:180d');
-  const [l1,l2]=await Promise.all([gm('messages?maxResults=40&q='+q1),gm('messages?maxResults=40&q='+q2)]);
+  const q1=encodeURIComponent('from:notifications@calendly.com subject:"New Event" newer_than:180d'),q2=encodeURIComponent('from:notify@web3forms.com subject:"demande de visite" newer_than:180d'),q3=encodeURIComponent('from:calendar-notification@google.com ("Appointment booked" OR "Rendez-vous réservé" OR "Rendez-vous pris") newer_than:180d');
+  const [l1,l2,l3]=await Promise.all([gm('messages?maxResults=40&q='+q1),gm('messages?maxResults=40&q='+q2),gm('messages?maxResults=40&q='+q3).catch(()=>({}))]);
   const cal=(await gmPool((l1.messages||[]).map(m=>m.id),4,async id=>{const m=gmMsg(await gm('messages/'+id+'?format=full'),true),r=dvCal(m.plaintextBody||dvText(m));return r?{id,date:m.date,d:r.d,slot:r.slot}:null})).filter(Boolean);
   const web=(await gmPool((l2.messages||[]).map(m=>m.id),4,async id=>{const m=gmMsg(await gm('messages/'+id+'?format=full'),true);return {id,date:m.date,d:dvParse(dvText(m))}})).filter(r=>r.d&&(r.d.name||r.d.nom||r.d.email));
   const dg=s=>String(s||'').replace(/\D/g,'').slice(-9),em=s=>String(s||'').toLowerCase(),has=r=>cal.some(c=>(em(c.d.email)&&em(c.d.email)===em(r.d.email))||(dg(c.d.telephone).length===9&&dg(c.d.telephone)===dg(r.d.telephone||r.d.tel)));
-  DVS.rows=cal.concat(web.filter(r=>!has(r))).sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+  const em2=s=>String(s||'').trim().toLowerCase(),dg2=s=>String(s||'').replace(/\D/g,'').slice(-9),gco=(await gmPool((l3.messages||[]).map(m=>m.id),4,async id=>{const m=gmMsg(await gm('messages/'+id+'?format=full'),true),r=dvGoogle(m.plaintextBody||dvText(m));return r?{id,date:m.date,d:r.d,slot:r.slot}:null})).filter(Boolean),usedW=new Set(),gcal=gco.map(g=>{const w=web.filter(x=>!usedW.has(x.id)&&((em2(x.d.email)&&em2(x.d.email)===em2(g.d.email))||(dg2(g.d.telephone).length===9&&dg2(g.d.telephone)===dg2(x.d.telephone||x.d.tel)))).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+   if(!w)return g;usedW.add(w.id);return {id:g.id,date:g.date,slot:g.slot,d:Object.assign({},w.d,{name:w.d.name||w.d.nom||g.d.name,email:w.d.email||g.d.email,telephone:w.d.telephone||w.d.tel||g.d.telephone})}});
+  DVS.rows=cal.concat(gcal).concat(web.filter(r=>!has(r)&&!usedW.has(r.id))).sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
  catch(e){DVS.err=(e&&e.code==='needs_reauth')?'Connexion Google nécessaire : réessayez.':'Lecture des e-mails impossible'+((e&&e.error)?' ('+e.error+')':'')+'. Autorisez la fenêtre Google si elle s’ouvre.'}
  DVS.busy=false;dvPaint()}
 function dvBien(txt){txt=String(txt||'').trim().toLowerCase();if(!txt)return null;return (S.b||[]).find(b=>!b.arch&&((b.ref&&txt.indexOf(String(b.ref).toLowerCase())>=0)||(b.adr&&b.adr.toLowerCase().indexOf(txt)>=0)||(b.titre&&b.titre.toLowerCase()===txt)))||null}
@@ -3523,7 +3534,7 @@ function dvPaint(){let o=document.getElementById('dvov');if(!DVS.show){if(o)o.re
   ${r.slot?`<div style='font-weight:600'>📅 ${esc(new Date(r.slot.d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))} à ${esc(r.slot.h.replace(':','h'))}</div>`:`<div class='m'>Pas de créneau choisi (étape 2 non reçue)</div>`}<div class='m'>${esc([tel,d.email].filter(Boolean).join(' · '))}</div><div class='m' style='font-size:12px'>${det.map(x=>esc(x[0]+' : '+x[1])).join(' · ')}</div>
   <div style='display:flex;gap:6px;flex-wrap:wrap'>${imp?'':`<button type='button' class='p' data-a='dvAdd' data-id='${esc(r.id)}'>➕ Créer le contact et la tâche</button>`}${tel?`<button type='button' data-a='dvWa' data-id='${esc(r.id)}'>💬 WhatsApp</button>`:''}<button type='button' data-a='dvSl' data-id='${esc(r.id)}'>🕐 Proposer un autre créneau</button></div></div>`};
  o.innerHTML=`<div style='background:var(--sf);border-radius:14px;max-width:760px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><h2 style='margin:0;flex:1'>📥 Demandes de visite</h2><button type='button' data-a='dvLoad'>${DVS.busy?'Lecture…':'↻ Lire mes e-mails'}</button><button type='button' data-a='dvClose'>Fermer</button></div>
- <p class='m' style='margin:6px 0'>Les demandes envoyées par le formulaire du site arrivent dans votre boîte Gmail. Les visites avec un créneau Calendly sont <b>ajoutées toutes seules à l’agenda</b> à l’ouverture du CRM (lecture seule de vos e-mails, une fois Gmail connecté). Ce bouton lit les e-mails tout de suite et permet d’ajouter les demandes sans créneau à la main.</p>
+ <p class='m' style='margin:6px 0'>Les demandes envoyées par le formulaire du site arrivent dans votre boîte Gmail. Les visites avec un créneau (Google Agenda ou Calendly) sont <b>ajoutées toutes seules à l’agenda</b> à l’ouverture du CRM (lecture seule de vos e-mails, une fois Gmail connecté). Ce bouton lit les e-mails tout de suite et permet d’ajouter les demandes sans créneau à la main.</p>
  ${DVS.err?`<p style='color:var(--dn)'>${esc(DVS.err)}</p>`:''}${DVS.rows==null?`<p class='m'>Cliquez sur « Lire mes e-mails ».</p>`:(L.length?L.map(card).join(''):`<p class='m'>Aucune nouvelle demande.</p>`)}
  ${DVS.rows&&done.length?`<label style='display:flex;gap:6px;align-items:center;margin-top:8px'><input type='checkbox' data-a='dvAll' ${DVS.all?'checked':''}> Afficher aussi les demandes déjà importées</label>`:''}</div>`}
 function dvAdd(id){const r=(DVS.rows||[]).find(x=>x.id===id);if(!r)return;if(((S.set||{}).dvimp||[]).includes(id)){toast('Déjà importé.');return}const d=r.d,nm=String(d.name||d.nom||'').trim(),pp=nm.split(/\s+/),pr=pp.shift()||'',no=pp.join(' '),em=String(d.email||'').trim().toLowerCase(),tel=dvTel(d.telephone||d.tel),dg=s=>String(s||'').replace(/\D/g,'').slice(-9);
