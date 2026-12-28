@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v403</title>
+<title>YES CRM · v404</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2968,8 +2968,33 @@ function dsOrg(html){try{
  const css=`<style id='dsCss'>.dsal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf)}.dschip{padding:4px 10px;border-radius:999px;background:rgba(200,80,60,.12);border:1px solid #c8503c;font-size:13px}.dschip.ok{background:rgba(60,160,90,.12);border-color:#3c9f5a}details.dsg{margin:12px 0;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}details.dsg>summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 14px;list-style:none}details.dsg>summary::-webkit-details-marker{display:none}details.dsg>summary:before{content:'▸ ';color:var(--ac)}details.dsg[open]>summary:before{content:'▾ '}details.dsg[open]>summary{border-bottom:1px solid var(--bd)}details.dsg>.dsb{padding:2px 14px 12px}details.dsg>.dsb h3{font-size:14px;margin:16px 0 6px;color:var(--ac)}</style>`;
  const grp=DS_G.filter(g=>G[g[0]].length).map(([id,t,d])=>{const o=V.ds[id]!==undefined?V.ds[id]:d;return `<details class='dsg' data-ds='${id}' ${o?'open':''}><summary>${t}</summary><div class='dsb'>${G[id].join('')}</div></details>`}).join('');
  return head+css+alH+grp}catch(e){return html}}
-{const _vs=vStats;vStats=function(){return dsOrg(_vs.apply(this,arguments))}}
+{const _vs=vStats;vStats=function(){let h=_vs.apply(this,arguments);try{if(typeof h==='string'&&MD()!=='l')h+=hcBlock()}catch(e){}return dsOrg(h)}}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dsg')&&t.dataset.ds){V.ds=V.ds||{};V.ds[t.dataset.ds]=t.open}},true);
+/* ===== v404 : honoraires et commissions à venir HORS CRM (saisie ou collage d'un tableau) ===== */
+function hcList(){S.hc=S.hc||[];return S.hc}
+function hcDate(s){s=String(s||'').trim();const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''}
+function hcParse(txt){const L=String(txt||'').split(/\r?\n/).map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!L.length)return[];
+ const sp=L.some(x=>x.includes('\t'))?'\t':L.some(x=>x.includes(';'))?';':L.some(x=>x.includes('|'))?'|':/\s{2,}/.test(L[0])?/\s{2,}/:',';
+ const cut=x=>(typeof sp==='string'?x.split(sp):x.split(sp)).map(c=>c.replace(/^"|"$/g,'').trim());
+ let rows=L.map(cut),map=['n','ht','com','d','note'],ttc=false;
+ const H=rows[0],isH=H.some(c=>/dossier|nom|bien|adresse|client|vendeur|honorair|commission|r[ée]mun|date|pr[ée]vu|statut|remarque|note/i.test(c))&&!H.some(c=>/\d{3,}/.test(c.replace(/\s/g,'')));
+ if(isH){map=H.map(c=>/commission|r[ée]mun|ma part|\bpart\b/i.test(c)?'com':/honorair|\bht\b|\bttc\b|hono/i.test(c)?(/ttc/i.test(c)?(ttc=true,'ht'):'ht'):/date|pr[ée]vu|acte|signature|encaiss/i.test(c)?'d':/dossier|nom|bien|adresse|client|vendeur|affaire/i.test(c)?'n':'note');rows=rows.slice(1)}
+ const out=[];rows.forEach(r=>{const o={id:uid(),n:'',ht:'',com:'',d:'',note:'',ok:false};const used={};r.forEach((c,i)=>{const k=map[i]||'note';if(!c)return;if(k==='ht'){o.ht=String(num(c));if(ttc)o.ht=String(Math.round(num(c)/1.2*100)/100)}else if(k==='com')o.com=String(num(c));else if(k==='d'){const d=hcDate(c);if(d)o.d=d;else o.note=(o.note?o.note+' · ':'')+c}else if(k==='n')o.n=o.n?o.n+' '+c:c;else o.note=(o.note?o.note+' · ':'')+c});if(o.n||o.ht||o.com)out.push(o)});return out}
+function hcBlock(){const R=hcList().slice().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')),t=isoT(),av=R.filter(x=>!x.ok),sm=(l,k)=>l.reduce((s,x)=>s+num(x[k]),0),late=x=>!x.ok&&x.d&&x.d<t;
+ const row=x=>`<tr style='${x.ok?'opacity:.55':''}'><td><input data-hc='n' data-id='${x.id}' value="${esc(x.n||'')}" placeholder='Dossier' style='min-width:150px'></td><td><input data-hc='ht' data-id='${x.id}' inputmode='decimal' value="${esc(x.ht||'')}" placeholder='€ HT' style='width:90px'></td><td><input data-hc='com' data-id='${x.id}' inputmode='decimal' value="${esc(x.com||'')}" placeholder='€' style='width:90px'></td><td><input data-hc='d' type='date' data-id='${x.id}' value="${esc(x.d||'')}" style='${late(x)?'border-color:var(--dn)':''}'></td><td><input data-hc='note' data-id='${x.id}' value="${esc(x.note||'')}" placeholder='Remarque' style='min-width:120px'></td><td style='white-space:nowrap'><span class='dschip' style='font-size:11px'>hors CRM</span> <label style='font-weight:400'><input type='checkbox' data-hc='ok' data-id='${x.id}' ${x.ok?'checked':''} style='width:16px'> encaissé</label> <button type='button' data-a='hcDel' data-id='${x.id}' title='Supprimer cette ligne'>✕</button></td></tr>`;
+ return `<h3>📥 Commissions et honoraires à venir hors CRM</h3><p class='m' style='margin:0 0 6px'>Dossiers qui ne sont pas (encore) enregistrés dans le CRM. Ces lignes sont à part : elles ne sont <b>pas comptées</b> dans les totaux ci-dessus.</p>
+<div id='hcTot' class='kpis'>${hcTot(R)}</div>
+${R.length?`<div style='overflow-x:auto'><table class='estt'><thead><tr><th>Dossier</th><th>Honoraires HT</th><th>Ma commission</th><th>Date prévue</th><th>Remarque</th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`:`<p class='m'>Aucune ligne pour l’instant.</p>`}
+<div class='bar' style='margin:8px 0'><button type='button' data-a='hcAdd'>➕ Ajouter une ligne</button><button type='button' data-a='hcPaste'>📋 Coller un tableau</button></div>
+<div id='hcPasteBox' style='display:none'><textarea id='hcTxt' rows='6' style='width:100%' placeholder="Collez ici un tableau copié depuis Excel ou Google Sheets : dossier, honoraires, commission, date prévue, remarque. Une ligne par dossier. La première ligne peut être l’en-tête."></textarea><div class='bar' style='margin:6px 0'><button type='button' class='p' data-a='hcImp'>Importer</button><span class='m' id='hcImpM'></span></div></div>`}
+function hcTot(R){const av=R.filter(x=>!x.ok),sm=(l,k)=>l.reduce((s,x)=>s+num(x[k]),0),kp=(l,v,s)=>`<div class='kpi'><div class='kv'>${v}</div><div class='kl'>${l}</div>${s?`<div class='ks'>${s}</div>`:''}</div>`;return kp('Commissions à venir',eur(sm(av,'com')),av.length+' dossier'+(av.length>1?'s':'')+' · hors CRM')+kp('Honoraires HT à venir',eur(sm(av,'ht')),'hors CRM')+kp('Déjà encaissé (hors CRM)',eur(sm(R.filter(x=>x.ok),'com')),'commissions')}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.hc||t.type==='checkbox')return;const x=hcList().find(r=>r.id===t.dataset.id);if(!x)return;x[t.dataset.hc]=t.value;save();const o=document.getElementById('hcTot');if(o)o.innerHTML=hcTot(hcList())});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.hc!=='ok')return;const x=hcList().find(r=>r.id===t.dataset.id);if(!x)return;x.ok=t.checked;save();render()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="hcAdd"],[data-a="hcDel"],[data-a="hcPaste"],[data-a="hcImp"]');if(!t)return;const a=t.dataset.a;
+ if(a==='hcAdd'){hcList().push({id:uid(),n:'',ht:'',com:'',d:'',note:'',ok:false});save();render()}
+ else if(a==='hcDel'){S.hc=hcList().filter(r=>r.id!==t.dataset.id);save();render()}
+ else if(a==='hcPaste'){const b=document.getElementById('hcPasteBox');if(b){b.style.display=b.style.display==='none'?'block':'none';const x=document.getElementById('hcTxt');if(x)x.focus()}}
+ else if(a==='hcImp'){const x=document.getElementById('hcTxt'),m=document.getElementById('hcImpM');const L=hcParse(x?x.value:'');if(!L.length){if(m)m.textContent='Rien à importer : vérifiez le tableau collé.';return}L.forEach(r=>hcList().push(r));save();render();toast(L.length+' ligne'+(L.length>1?'s':'')+' ajoutée'+(L.length>1?'s':'')+' (hors CRM).')}});
 /* ===== v270 : onglet Diagnostics (biens en location) ===== */
 const DGX=[
 {k:'dpe',l:'DPE (performance énergétique)',m:120,def:'o',h:'Tous les logements. Valable 10 ans.'},
