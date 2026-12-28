@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v416</title>
+<title>YES CRM · v417</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -3148,8 +3148,8 @@ function ltDgDlg(i){const b=bCur();if(!b||!(b.lt||[])[i])return;const x=b.lt[i];
  q('#ltdga').onclick=()=>{o.remove();V.btab='y';render()};q('#ltdgs').onclick=()=>{o.remove();dgSplitDlg(x.id)};
  q('#ltdgfi').onclick=()=>{const D=(b.docs||[]).filter(d=>d.pdf&&d.lot!==x.id).sort((p,s)=>(dgaIsDiag(s)?1:0)-(dgaIsDiag(p)?1:0));const bx=q('#ltdgm');
   if(!D.length){bx.textContent='Aucun autre PDF dans la fiche.';return}
-  const w=document.createElement('div');w.style.cssText='border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0;max-height:240px;overflow:auto;flex-basis:100%';
-  w.innerHTML=`<p class='m' style='margin:0 0 6px'>Cochez les documents déjà dans la fiche à rattacher à ce lot :</p>${D.map(d=>`<label class='rw' style='gap:8px;font-weight:400'><input type='checkbox' data-pd='${esc(d.id)}' ${dgaIsDiag(d)?'checked':''}> <span style='flex:1;overflow-wrap:anywhere'>${esc(d.t||'Document')}${d.lot?` <span class='m'>· déjà lié à un autre lot</span>`:''}</span></label>`).join('')}<div class='bar' style='margin:6px 0 0'><button class='p' id='ltdgok'>Rattacher à ce lot</button></div>`;
+  const w=document.createElement('div');w.style.cssText='border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0;flex-basis:100%';
+  w.innerHTML=`<div class='bar' style='margin:0 0 6px;align-items:center'><span class='m' style='flex:1'>Cochez les documents à rattacher à ce lot, puis validez :</span><button class='p' id='ltdgok'>✔ Rattacher à ce lot</button></div><div style='max-height:220px;overflow:auto'>${D.map(d=>`<label class='rw' style='gap:8px;font-weight:400'><input type='checkbox' data-pd='${esc(d.id)}' ${dgaIsDiag(d)?'checked':''}> <span style='flex:1;overflow-wrap:anywhere'>${esc(d.t||'Document')}${d.lot?` <span class='m'>· déjà lié à un autre lot</span>`:''}</span></label>`).join('')}</div>`;
   bx.parentNode.after(w);w.querySelector('#ltdgok').onclick=()=>{let c=0;w.querySelectorAll('[data-pd]:checked').forEach(k=>{const d=(b.docs||[]).find(z=>z.id===k.dataset.pd);if(d){d.lot=x.id;d.grp='Diagnostics';d.cat=catTab('Diagnostics');c++}});save();toast(c+' document'+(c>1?'s':'')+' rattaché'+(c>1?'s':'')+' au lot.');ltDgDlg(i)}};
  q('#ltdgp').onclick=()=>q('#ltdgf').click();
  q('#ltdgf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;q('#ltdgm').textContent='Enregistrement…';const st=bmStub(b.id),n0=st.d.length;try{window.__impAuto=1;await importFiles(fs,'Diagnostics','bm:'+b.id)}catch(er){}window.__impAuto=0;
