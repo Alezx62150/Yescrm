@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v423</title>
+<title>YES CRM · v424</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4568,7 +4568,7 @@ function twPaint(){let o=document.getElementById('twov');if(!TW.show){if(o)o.rem
   ${(r.photos||[]).length?'':`<div style='color:#b3261e;font-weight:600'>📷 Aucune photo jointe</div>`}<div class='m' style='${late?'color:#b3261e;font-weight:600':''}'>${r.statut==='traité'?'Traité':/^refusé/.test(r.statut)?'En attente des photos du locataire':(late?'⚠️ Délai dépassé : ':'À traiter avant le ')+esc(twFd(due))+' ('+(r.urgent?'48':'72')+' h)'}</div>
   <div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center'><select data-twst='${esc(r.id)}'>${TWS.map(s=>`<option${s===r.statut?' selected':''}>${s}</option>`).join('')}</select>
   <button type='button' class='p' data-twrep='${esc(r.id)}'>📄 Rapport à faire signer</button><button type='button' data-twph='${esc(r.id)}'${(r.photos||[]).length?'':` class='p'`}>📷 Demander des photos</button>
-  ${r.tel?`<button type='button' data-twwa='${esc(r.id)}'>💬 WhatsApp</button><a class='btn' href='tel:${esc(r.tel)}'>📞 Appeler</a>`:''}<button type='button' data-twdel='${esc(r.id)}' title='Supprimer'>🗑</button></div></div>`};
+  ${r.email?`<button type='button' data-twre='${esc(r.id)}'>✉️ Répondre</button>`:''}${r.tel?`<button type='button' data-twwa='${esc(r.id)}'>💬 WhatsApp</button><a class='btn' href='tel:${esc(r.tel)}'>📞 Appeler</a>`:''}<button type='button' data-twdel='${esc(r.id)}' title='Supprimer'>🗑</button></div></div>`};
  o.innerHTML=`<div style='background:var(--sf);border-radius:14px;max-width:760px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><h2 style='margin:0;flex:1'>🛠️ Demandes de travaux</h2><button type='button' data-twl='1'>${TW.busy?'Lecture…':'↻ Actualiser'}</button><button type='button' data-twx='1'>Fermer</button></div>
  <p class='m' style='margin:6px 0'>Les locataires remplissent le formulaire <b>crm.yes-immobilier.com/signaler.html</b> (photos comprises). Délai annoncé : 72 h, 48 h si urgent. Depuis une demande, éditez le rapport puis faites-le signer au propriétaire avant de lancer la réparation.</p>
  ${TW.err?`<p style='color:var(--dn)'>${esc(TW.err)}</p>`:''}${TW.rows==null?(TW.busy?`<p class='m'>Lecture…</p>`:''):(L.length?L.map(card).join(''):`<p class='m'>Aucune demande en cours.</p>`)}
@@ -4576,11 +4576,12 @@ function twPaint(){let o=document.getElementById('twov');if(!TW.show){if(o)o.rem
 async function twSave(r,patch){const x=await window.SB.from('crm_travaux').update(patch).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,patch)}
 function twChange(e){const t=e.target;if(t.dataset.twall!==undefined){TW.all=t.checked;twPaint();return}
  if(t.dataset.twst){const r=(TW.rows||[]).find(x=>x.id===t.dataset.twst);if(!r)return;twSave(r,{statut:t.value}).then(()=>{toast('Statut : '+t.value);twPaint()}).catch(()=>toast('Enregistrement impossible.'))}}
-function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('[data-twx],[data-twl],[data-twrep],[data-twwa],[data-twdel],[data-twph]');
- if(e.target===o){TW.show=false;twPaint();return}if(!b)return;const d=b.dataset,r=(TW.rows||[]).find(x=>x.id===(d.twrep||d.twwa||d.twdel||d.twph));
+function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('[data-twx],[data-twl],[data-twrep],[data-twwa],[data-twdel],[data-twph],[data-twre]');
+ if(e.target===o){TW.show=false;twPaint();return}if(!b)return;const d=b.dataset,r=(TW.rows||[]).find(x=>x.id===(d.twrep||d.twwa||d.twdel||d.twph||d.twre));
  if(d.twx){TW.show=false;twPaint()}else if(d.twl){twLoad()}
  else if(d.twrep&&r){twRepDlg(r)}
  else if(d.twph&&r){twPhoto(r)}
+ else if(d.twre&&r){const pr=r.prenom||'';twMail(r.email,'Votre demande de travaux – '+(r.adresse||r.nature||''),'Bonjour'+(pr?' '+pr:'')+',\n\nNous avons bien reçu votre demande de travaux ('+(r.nature||'travaux')+'). Nous la traitons sous '+(r.urgent?'48':'72')+' heures.\n\n\n\nCordialement,\nYES Immobilier – Béthune '+YT2)}
  else if(d.twwa&&r){const pr=r.prenom||'';window.open('https://wa.me/'+waN(dvTel(r.tel))+'?text='+encodeURIComponent('Bonjour'+(pr?' '+pr:'')+',\n\nNous avons bien reçu votre demande ('+(r.nature||'travaux')+'). Nous la traitons sous '+(r.urgent?'48':'72')+' heures et revenons vers vous pour organiser l’intervention.\n\nYES Immobilier – Béthune '+YT2),'_blank')}
  else if(d.twdel&&r){if(!confirm('Supprimer cette demande et ses photos ? Cette action est définitive.'))return;(async()=>{try{if((r.photos||[]).length)await window.SB.storage.from('travaux').remove(r.photos);const x=await window.SB.from('crm_travaux').delete().eq('id',r.id);if(x.error)throw x.error;TW.rows=TW.rows.filter(y=>y.id!==r.id);twPaint()}catch(er){toast('Suppression impossible.')}})()}}
 function twMail(to,su,body){if(typeof MC!=='undefined'&&MC&&typeof M!=='undefined'){TW.show=false;twPaint();as();M.fid=null;if(M.nav==='folder'){M.nav='inbox';M.q='in:inbox'}M.th=null;M.img=false;M.filing=false;M.err='';M.cur={compose:true,msgs:[],open:new Set(),subject:''};M.comp={to:to||'',subject:su,body,reply:null,busy:false,msg:'',url:''};go('mail');if(!M.init)mailStart();else mailSearch();toast('Relisez puis cliquez sur Envoyer. Retour : menu Demandes de travaux.');return}
