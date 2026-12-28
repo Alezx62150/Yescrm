@@ -50,7 +50,7 @@ button:disabled{opacity:.6}
    <div class="field"><label for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="given-name"></div>
    <div class="field"><label for="nom">Nom</label><input type="text" id="nom" autocomplete="family-name" required></div>
    <div class="field"><label for="tel">Téléphone portable</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" required></div>
-   <div class="field"><label for="email">E-mail <span class="opt">(facultatif)</span></label><input type="email" id="email" autocomplete="email" inputmode="email"></div>
+   <div class="field"><label for="email">E-mail</label><input type="email" id="email" autocomplete="email" inputmode="email"></div>
   </fieldset>
   <fieldset><legend>Votre logement</legend>
    <div class="field"><label for="adresse">Adresse</label><input type="text" id="adresse" autocomplete="street-address" placeholder="Numéro, rue, ville" required></div>
@@ -61,9 +61,9 @@ button:disabled{opacity:.6}
     <select id="nature" required><option value="">Choisir…</option><option>Fuite d'eau / chauffe-eau</option><option>Plomberie (évier, WC, robinet)</option><option>Chauffage / eau chaude</option><option>Électricité</option><option>Serrurerie / porte d'entrée</option><option>Fenêtres / volets</option><option>Humidité / moisissures</option><option>Nuisibles</option><option>Autre</option></select></div>
    <div class="check"><input type="checkbox" id="urgent"><label for="urgent"><strong>C'est urgent</strong> : fuite active, plus de chauffage ou d'eau chaude, plus d'électricité, logement non sécurisé.</label></div>
    <div class="field"><label for="desc">Décrivez ce qui se passe</label><textarea id="desc" placeholder="Depuis quand ? Où exactement ? Que s'est-il passé ?" required></textarea></div>
-   <div class="field"><label for="photos">Photos <span class="opt">(jusqu'à 6)</span></label>
+   <div class="field"><label for="photos">Photos <strong>(obligatoires, 1 à 6)</strong></label>
     <input type="file" id="photos" accept="image/*" multiple>
-    <p class="hint">Photographiez le problème de près, puis de plus loin pour situer la pièce.</p>
+    <p class="hint">Sans photo, nous ne pouvons pas traiter votre demande. Photographiez le problème de près, puis de plus loin pour situer la pièce.</p>
     <div class="pics" id="pics"></div></div>
    <div class="field"><label for="dispo">Vos disponibilités pour qu'un artisan intervienne <span class="opt">(facultatif)</span></label><input type="text" id="dispo" placeholder="Ex. : lundi et jeudi après 17 h"></div>
   </fieldset>
@@ -101,7 +101,8 @@ var SB_URL="https://lkbjenepslizldroamsi.supabase.co",SB_KEY="eyJhbGciOiJIUzI1Ni
   if(g('hp').value)return;
   var need=['nom','tel','adresse','nature','desc'];
   for(var i=0;i<need.length;i++){if(!(g(need[i]).value||'').trim()){err.textContent='Merci de compléter les champs obligatoires.';g(need[i]).focus();return}}
-  var em=g('email').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent='Vérifiez votre adresse e-mail.';g('email').focus();return}
+  var em=g('email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent='Vérifiez votre adresse e-mail.';g('email').focus();return}
+  if(!files.length){err.textContent='Merci d’ajouter au moins une photo du problème : sans photo, nous ne pouvons pas traiter la demande.';g('photos').focus();return}
   if(!g('rgpd').checked){err.textContent='Merci de cocher la case d’accord pour continuer.';return}
   var btn=g('go');btn.disabled=true;btn.textContent='Envoi…';
   var id=uid(),paths=[];
@@ -111,6 +112,7 @@ var SB_URL="https://lkbjenepslizldroamsi.supabase.co",SB_KEY="eyJhbGciOiJIUzI1Ni
     var bl=await shrink(files[k]),path='req/'+id+'/'+(k+1)+'.jpg';
     var r=await fetch(SB_URL+'/storage/v1/object/travaux/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'image/jpeg'},body:bl});
     if(r.ok)paths.push(path)}
+   if(paths.length<files.length)throw new Error('photos')
    btn.textContent='Envoi…';
    var urgent=g('urgent').checked,tel=normTel(g('tel').value),
    p={id:id,prenom:g('prenom').value.trim(),nom:g('nom').value.trim(),tel:tel,email:em,adresse:g('adresse').value.trim(),logement:g('logement').value.trim(),nature:g('nature').value,urgent:urgent,description:g('desc').value.trim(),dispo:g('dispo').value.trim(),photos:paths};
