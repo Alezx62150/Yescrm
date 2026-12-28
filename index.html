@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v419</title>
+<title>YES CRM · v420</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -3515,7 +3515,7 @@ function dvGoogle(t){t=String(t||'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').repl
  return {d:{name:pr[1].trim(),email:pr[2].trim(),telephone:(pr[3]||'').trim()},slot:dvConv(y,mo,d,h,mi,lab)}}
 async function dvLoad(){DVS.busy=true;DVS.err='';dvPaint();
  try{if(!GMT||Date.now()>GMX)await gmConnect();
-  const q1=encodeURIComponent('from:notifications@calendly.com subject:"New Event" newer_than:180d'),q2=encodeURIComponent('from:notify@web3forms.com subject:"demande de visite" newer_than:180d'),q3=encodeURIComponent('from:calendar-notification@google.com ("Appointment booked" OR "Rendez-vous réservé" OR "Rendez-vous pris") newer_than:180d');
+  const q1=encodeURIComponent('from:notifications@calendly.com subject:"New Event" newer_than:180d'),q2=encodeURIComponent('from:notify@web3forms.com subject:"demande de visite" newer_than:180d'),q3=encodeURIComponent('subject:("Appointment booked" OR "Rendez-vous réservé") "Visite de biens" newer_than:180d');
   const [l1,l2,l3]=await Promise.all([gm('messages?maxResults=40&q='+q1),gm('messages?maxResults=40&q='+q2),gm('messages?maxResults=40&q='+q3).catch(()=>({}))]);
   const cal=(await gmPool((l1.messages||[]).map(m=>m.id),4,async id=>{const m=gmMsg(await gm('messages/'+id+'?format=full'),true),r=dvCal(m.plaintextBody||dvText(m));return r?{id,date:m.date,d:r.d,slot:r.slot}:null})).filter(Boolean);
   const web=(await gmPool((l2.messages||[]).map(m=>m.id),4,async id=>{const m=gmMsg(await gm('messages/'+id+'?format=full'),true);return {id,date:m.date,d:dvParse(dvText(m))}})).filter(r=>r.d&&(r.d.name||r.d.nom||r.d.email));
