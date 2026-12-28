@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v412</title>
+<title>YES CRM · v413</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -2874,10 +2874,10 @@ function anOpen(){const old=document.getElementById('anDlg');if(old)old.remove()
  g('anOk').onclick=async()=>{const v={};g('anG').querySelectorAll('[data-an]').forEach(e=>v[e.dataset.an]=String(e.value||'').trim());const raw=g('anT').value.trim(),url=g('anU').value.trim();
   if(!v.rue&&!v.ville&&!v.prix&&!v.loyer&&!raw){g('anM').textContent='Collez le texte de l’annonce ou renseignez au moins une information.';return}
   g('anOk').disabled=true;g('anM').textContent='Création…';
-  const adr=[v.rue,v.ville].filter(Boolean).join(', '),mode=(P.rent||(!v.prix&&v.loyer&&MD()==='l'))?'l':undefined;
+  const adr=[v.rue,v.ville].filter(Boolean).join(', '),mode=(P.rent||(!v.prix&&v.loyer))?'l':'v';
   const b=bNew(Object.assign({adr,titre:v.titre,type:v.type||(mode==='l'?'':'Appartement'),prix:v.prix,loyer:v.loyer,surf:v.surf,terr:v.terr,nbp:v.nbp,nbch:v.nbch,sdb:v.sdb,wc:v.wc,etage:v.etage,annee:v.annee,lots:v.lots,dpe:v.dpe,dpev:v.dpev,ges:v.ges,gesv:v.gesv,ener:v.ener,chauf:P.chauf||'',tf:v.tf,chg:v.chg,tags:(P.tags||[]).slice(),notes:'Créé depuis une annonce'+(url?' : '+url:'')+'.'+(raw?'\n\n--- Texte de l’annonce (source, à ne pas republier tel quel) ---\n'+raw.slice(0,8000):'')},mode?{mode}:{}));
   const fl=Array.from(g('anPh').files||[]);let n=0;b.ph=b.ph||[];for(const f of fl){try{const bl=await bShrink(f),id=uid();await fput('bp_'+id,bl);b.ph.push(id);n++}catch(e){}}
-  save();end();go('bien',b.id);toast('Bien créé depuis l’annonce'+(n?' avec '+n+' photo'+(n>1?'s':''):'')+'. Vérifiez la fiche.')};
+  save();end();go('bien',b.id);toast('Bien créé depuis l’annonce ('+(mode==='l'?'location':'vente')+')'+(n?' avec '+n+' photo'+(n>1?'s':''):'')+'. Vérifiez la fiche.')};
  setTimeout(()=>{const e=g('anT');if(e)e.focus()},80)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="anDlg"]');if(t)anOpen()});
 
