@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v409</title>
+<title>YES CRM · v410</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -6523,7 +6523,7 @@ function impMandat(T){
  r.mtype=/SANS\s+EXCLUSIVIT/i.test(S.slice(0,1500))?'simple':/EXCLUSIF/i.test(S.slice(0,1500))?'exclusif':'';
  m=S.match(/Adresse des biens\s*:\s*(.+?)\s*\.\s*(?:Description|D[ée]signation|[A-Z])/);
  if(m){const a=impSp(m[1]),z=a.match(/^(.*?)[\s,]+(\d{5})\s+(.+)$/);r.bien=z?impAddr(z[1],z[2],z[3]):a}
- if(!r.bien){m=S.match(/\bsitu[ée]e?\s+(\d+[^.]{3,120}?\b\d{5}\s+[^.]{2,60}?)\s*\./i);if(m){const a=impSp(m[1]),z=a.match(/^(.*?)[\s,]+(\d{5})\s+(.+)$/);r.bien=z?impAddr(z[1].replace(/(^|[\s\-'’])([a-zà-ÿ])/g,(x,p,q)=>p+q.toUpperCase()),z[2],z[3]):a}}
+ if(!r.bien){m=S.match(/(?:ensemble immobilier|copropri[ée]t[ée]|immeuble|maison|appartement|terrain)[^.]{0,220}?\bsitu[ée]e?\s+(\d+[^.]{3,120}?\b\d{5}\s+[^.]{2,60}?)\s*\./i);if(m){const a=impSp(m[1]),z=a.match(/^(.*?)[\s,]+(\d{5})\s+(.+)$/);r.bien=z?impAddr(z[1].replace(/(^|[\s\-'’])([a-zà-ÿ])/g,(x,p,q)=>p+q.toUpperCase()),z[2],z[3]):a}}
  m=S.match(/propos[ée]s?\s+au\s+prix\s+de\s+[^()]*\(\s*([\d\s.,]+)\s*€/i);if(m)r.prix=impNum(m[1]);
  if(!r.prix){m=S.match(/Pour un prix de\s*\(€\)\s*:\s*([\d\s.,]+?)\s*€/i);if(m)r.prix=impNum(m[1])}
  if(!r.honTTC&&!r.honHT){m=S.match(/nos honoraires seront de\s*:\s*([\d\s.,]+?)(?:\s*€|\s*\.|\s+[A-Za-z])/i);if(m){r.honTTC=impNum(m[1]);r.warn.push('Honoraires lus : '+impEur(r.honTTC)+' (TTC supposé : le mandat ne précise pas HT ou TTC).')}}
