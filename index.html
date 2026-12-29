@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v426</title>
+<title>YES CRM · v427</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4662,8 +4662,16 @@ async function bselMail(b0){const b=b0||bCur();if(!b)return;const ids=Object.key
   const z=new JSZip(),used={};items.forEach(x=>{let n=x.name;if(used[n]){let k=2;while(used[n.replace(/\.pdf$/,' ('+k+').pdf')])k++;n=n.replace(/\.pdf$/,' ('+k+').pdf')}used[n]=1;z.file(n,x.bl)});
   const zb=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
   const zn=String(b.ref||b.adr||'documents').replace(/[\\/:*?"<>|]+/g,'-')+'.zip';
-  if(zb.size>24*1048576){const u=URL.createObjectURL(zb),a=document.createElement('a');a.href=u;a.download=zn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);
-   toast('Même en ZIP : '+fsz(zb.size)+', trop lourd pour un e-mail (24 Mo max). Le ZIP a été téléchargé : envoyez-le par lien, ou cochez moins de documents.');return}
+  if(zb.size>24*1048576){
+   const LIM=18*1048576,groups=[[]],big=[];let cur=0;
+   for(const x of items){if(x.bl.size>24*1048576){big.push(x.name);continue}if(cur+x.bl.size>LIM&&groups[groups.length-1].length){groups.push([]);cur=0}groups[groups.length-1].push(x);cur+=x.bl.size}
+   const G=groups.filter(g=>g.length),N=G.length;
+   if(!N){toast('Chaque document dépasse la limite d’un e-mail (24 Mo) : envoyez-les par lien.');return}
+   const parts=[];for(const g of G){const fl=[];for(const x of g)fl.push({name:x.name,type:'application/pdf',size:x.bl.size,b64:await b64(x.bl)});parts.push(fl)}
+   as();M.fid=null;if(M.nav==='folder'){M.nav='inbox';M.q='in:inbox'}M.th=null;M.img=false;M.filing=false;M.err='';M.cur={compose:true,msgs:[],open:new Set(),subject:''};
+   const sub=(b.adr||b.ref||'Documents');
+   M.comp={to:'',subject:sub+' (1/'+N+')',body:'Bonjour,\n\nVeuillez trouver ci-joint les documents concernant le bien '+(b.adr||b.ref||'')+'.\nIls vous sont envoyés en '+N+' e-mails (trop volumineux pour un seul).\n\nCordialement',reply:null,busy:false,msg:'Documents trop lourds pour un seul e-mail : ils partiront en '+N+' e-mails successifs, avec un seul clic sur Envoyer.'+(big.length?' Non joints (plus de 24 Mo chacun) : '+big.join(', ')+'.':'')+(skip.length?' Non joints : '+skip.join(', ')+'.':''),url:'',files:parts[0],more:parts.slice(1)};
+   go('mail');if(!M.init)mailStart();else mailSearch();setTimeout(()=>{const e=document.getElementById('mcto');if(e)e.focus()},120);return}
   files.push({name:zn,type:'application/zip',size:zb.size,b64:await b64(zb)});zipNote=items.length+' documents compressés en ZIP ('+fsz(zb.size)+').'}
  else{for(const x of items)files.push({name:x.name,type:'application/pdf',size:x.bl.size,b64:await b64(x.bl)})}
  as();M.fid=null;if(M.nav==='folder'){M.nav='inbox';M.q='in:inbox'}M.th=null;M.img=false;M.filing=false;M.err='';M.cur={compose:true,msgs:[],open:new Set(),subject:''};
@@ -8134,11 +8142,12 @@ async function mailSend(){
  p.to=TOS.join(', ');
  if(!(p.subject||'').trim()&&!(p.body||'').trim()){p.msg='Le message est vide.';p.url='';render();return}
  if(!MC){webMail(p.to.trim(),p.subject||'',p.body||'');return}
- const ok=await askSend({to:TOS.join(', '),subject:(p.subject||'').trim()||'(sans objet)',att:(p.files||[]).map(f=>f.name).join(', ')||undefined,reply:!!p.reply});
+ const ok=await askSend({to:TOS.join(', '),subject:(p.subject||'').trim()||'(sans objet)',att:[...(p.files||[]),...[].concat(...(p.more||[]))].map(f=>f.name).join(', ')||undefined,reply:!!p.reply});
  if(M.comp!==p||!ok)return;
  p.busy=true;p.msg='Envoi en cours…';p.url='';render();
  try{const inp={to:TOS,subject:p.subject||'',body:p.body||'',includeSignature:true};if(p.cc&&p.cc.trim())inp.cc=mailTos(p.cc);if(p.bcc&&p.bcc.trim())inp.bcc=mailTos(p.bcc);if(p.draftId)inp.draftId=p.draftId;if(p.from)inp.from=p.from;if(p.html&&GMW())inp.html=mailClean(p.html);if(p.files&&p.files.length)inp.attachments=p.files.map(f=>({content:f.b64,filename:f.name,mimeType:f.type}));if(p.reply)inp.replyToMessageId=p.reply;
   await MC.callTool('Gmail','send_message',inp,{cache:false});
+  if(p.more&&p.more.length){const N=p.more.length+1;for(let k=0;k<p.more.length;k++){const i2=Object.assign({},inp);delete i2.draftId;delete i2.replyToMessageId;i2.subject=String(p.subject||'').replace(/\(1\/(\d+)\)\s*$/,'('+(k+2)+'/$1)');i2.attachments=p.more[k].map(f=>({content:f.b64,filename:f.name,mimeType:f.type}));p.msg='Envoi du message '+(k+2)+'/'+N+'…';if(V.v==='mail'&&M.comp===p)render();await MC.callTool('Gmail','send_message',i2,{cache:false})}}
   const tid=M.cur&&M.cur.tid,comp=M.cur&&M.cur.compose;M.comp=null;if(comp)M.cur=null;
   toast('Message envoyé.');
   if(tid&&!comp)mailOpen(tid);else if(M.nav==='sent')mailSearch();else render();return}
