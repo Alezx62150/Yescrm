@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v429</title>
+<title>YES CRM · v430</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4577,7 +4577,7 @@ function twPaint(){let o=document.getElementById('twov');if(!TW.show){if(o)o.rem
   ${(r.photos||[]).length?'':`<div style='color:#b3261e;font-weight:600'>📷 Aucune photo jointe</div>`}<div class='m' style='${late?'color:#b3261e;font-weight:600':''}'>${r.statut==='traité'?'Traité':/^refusé/.test(r.statut)?'En attente des photos du locataire':(late?'⚠️ Délai dépassé : ':'À traiter avant le ')+esc(twFd(due))+' ('+(r.urgent?'48':'72')+' h)'}</div>
   <div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center'><label style='margin:0;font-weight:600'>🏠 Bien concerné</label><select data-twbien='${esc(r.id)}' style='flex:1;min-width:200px'><option value=''>— Rattacher à un bien —</option>${twBiens().map(b=>`<option value='${esc(b.id)}'${(S.twl||{})[r.id]===b.id?' selected':''}>${esc(b.adr||b.ref||'Bien')}${b.mode==='l'?' (location)':''}${b.cat?' · collègue':''}</option>`).join('')}</select>${!(S.twl||{})[r.id]&&twGuess(r)?`<button type='button' class='p' data-twgb='${esc(r.id)}'>💡 ${esc(twGuess(r).adr)}</button>`:''}</div>
   <div style='display:flex;gap:6px;flex-wrap:wrap;align-items:center'><select data-twst='${esc(r.id)}'>${TWS.map(s=>`<option${s===r.statut?' selected':''}>${s}</option>`).join('')}</select>
-  <button type='button' class='p' data-twrep='${esc(r.id)}'>📄 Rapport à faire signer</button><button type='button' data-twph='${esc(r.id)}'${(r.photos||[]).length?'':` class='p'`}>📷 Demander des photos</button>
+  <button type='button' class='p' data-twrep='${esc(r.id)}'>📄 Rapport à faire signer</button><button type='button' data-twph='${esc(r.id)}'${(r.photos||[]).length?'':` class='p'`}>📷 Demander des photos</button><button type='button' data-twadd='${esc(r.id)}'>🖼️ Ajouter des photos</button><button type='button' data-twml='${esc(r.id)}'>✉️ Photos reçues par mail</button>
   ${r.email?`<button type='button' data-twre='${esc(r.id)}'>✉️ Répondre</button>`:''}${r.tel?`<button type='button' data-twwa='${esc(r.id)}'>💬 WhatsApp</button><a class='btn' href='tel:${esc(r.tel)}'>📞 Appeler</a>`:''}<button type='button' data-twdel='${esc(r.id)}' title='Supprimer'>🗑</button></div></div>`};
  o.innerHTML=`<div style='background:var(--sf);border-radius:14px;max-width:760px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><h2 style='margin:0;flex:1'>🛠️ Demandes de travaux</h2><button type='button' data-twl='1'>${TW.busy?'Lecture…':'↻ Actualiser'}</button><button type='button' data-twx='1'>Fermer</button></div>
  <p class='m' style='margin:6px 0'>Les locataires remplissent le formulaire <b>crm.yes-immobilier.com/signaler.html</b> (photos comprises). Délai annoncé : 72 h, 48 h si urgent. Depuis une demande, éditez le rapport puis faites-le signer au propriétaire avant de lancer la réparation.</p>
@@ -4586,9 +4586,11 @@ function twPaint(){let o=document.getElementById('twov');if(!TW.show){if(o)o.rem
 async function twSave(r,patch){const x=await window.SB.from('crm_travaux').update(patch).eq('id',r.id);if(x.error)throw x.error;Object.assign(r,patch);twSync(r)}
 function twChange(e){const t=e.target;if(t.dataset.twbien!==undefined){const r=(TW.rows||[]).find(x=>x.id===t.dataset.twbien);if(r){twLink(r,t.value);toast(t.value?'Demande rattachée au bien. Elle apparaît dans son historique.':'Demande détachée du bien.');twPaint()}return}if(t.dataset.twall!==undefined){TW.all=t.checked;twPaint();return}
  if(t.dataset.twst){const r=(TW.rows||[]).find(x=>x.id===t.dataset.twst);if(!r)return;twSave(r,{statut:t.value}).then(()=>{toast('Statut : '+t.value);twPaint()}).catch(()=>toast('Enregistrement impossible.'))}}
-function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('[data-twx],[data-twl],[data-twrep],[data-twwa],[data-twdel],[data-twph],[data-twre],[data-twgb]');
- if(e.target===o){TW.show=false;twPaint();return}if(!b)return;const d=b.dataset,r=(TW.rows||[]).find(x=>x.id===(d.twrep||d.twwa||d.twdel||d.twph||d.twre||d.twgb));
+function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('[data-twx],[data-twl],[data-twrep],[data-twwa],[data-twdel],[data-twph],[data-twre],[data-twgb],[data-twadd],[data-twml]');
+ if(e.target===o){TW.show=false;twPaint();return}if(!b)return;const d=b.dataset,r=(TW.rows||[]).find(x=>x.id===(d.twrep||d.twwa||d.twdel||d.twph||d.twre||d.twgb||d.twadd||d.twml));
  if(d.twx){TW.show=false;twPaint()}else if(d.twl){twLoad()}
+ else if(d.twadd&&r){TW.pend=r.id;let i=document.getElementById('twpickin');if(!i){i=document.createElement('input');i.type='file';i.id='twpickin';i.accept='image/*';i.multiple=true;i.hidden=true;document.body.appendChild(i)}i.click()}
+ else if(d.twml&&r){TW.pend=r.id;if(typeof MC==='undefined'||!MC||typeof M==='undefined'){toast('Connectez Gmail dans le CRM pour choisir une photo dans un mail.');return}TW.show=false;twPaint();as();M.fid=null;M.th=null;M.cur=null;M.comp=null;M.nav='inbox';M.q=(r.email?'from:'+r.email+' ':'')+'has:attachment';go('mail');if(!M.init)mailStart();else mailSearch();toast('Ouvrez le message du locataire, puis cliquez « 🛠️ Photos → demande de travaux ».')}
  else if(d.twgb&&r){const g=twGuess(r);if(g){twLink(r,g.id);toast('Rattachée à : '+(g.adr||g.ref));twPaint()}}
  else if(d.twrep&&r){twRepDlg(r)}
  else if(d.twph&&r){twPhoto(r)}
@@ -4597,6 +4599,34 @@ function twClick(e){const o=document.getElementById('twov'),b=e.target.closest('
  else if(d.twdel&&r){if(!confirm('Supprimer cette demande et ses photos ? Cette action est définitive.'))return;(async()=>{try{if((r.photos||[]).length)await window.SB.storage.from('travaux').remove(r.photos);const x=await window.SB.from('crm_travaux').delete().eq('id',r.id);if(x.error)throw x.error;twLink(r,'');TW.rows=TW.rows.filter(y=>y.id!==r.id);twPaint()}catch(er){toast('Suppression impossible.')}})()}}
 function twMail(to,su,body){if(typeof MC!=='undefined'&&MC&&typeof M!=='undefined'){TW.show=false;twPaint();as();M.fid=null;if(M.nav==='folder'){M.nav='inbox';M.q='in:inbox'}M.th=null;M.img=false;M.filing=false;M.err='';M.cur={compose:true,msgs:[],open:new Set(),subject:''};M.comp={to:to||'',subject:su,body,reply:null,busy:false,msg:'',url:''};go('mail');if(!M.init)mailStart();else mailSearch();toast('Relisez puis cliquez sur Envoyer. Retour : menu Demandes de travaux.');return}
  gmailCompose(to,su,body)}
+async function twShrink(blob){try{const bm=await createImageBitmap(blob),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',.82))}catch(e){return null}}
+async function twUpload(r,items){if(!window.SB){toast('Disponible dans le CRM en ligne.');return 0}
+ const paths=[];let bad=0;toast('Envoi des photos…');
+ for(let i=0;i<items.length;i++){const bl=await twShrink(items[i]);if(!bl){bad++;continue}const p='req/'+r.id+'/'+Date.now().toString(36)+i+'.jpg';
+  try{const u=await window.SB.storage.from('travaux').upload(p,bl,{contentType:'image/jpeg'});if(u.error)throw u.error;paths.push(p)}catch(e){bad++}}
+ if(paths.length){const patch={photos:[...(r.photos||[]),...paths]};if(/^refusé/.test(r.statut||''))patch.statut='nouveau';
+  try{await twSave(r,patch);const g=await window.SB.storage.from('travaux').createSignedUrls(paths,3600);(g.data||[]).forEach(x=>{if(x.signedUrl)TW.urls[x.path]=x.signedUrl})}catch(e){toast('Photos envoyées mais demande non mise à jour.')}}
+ toast(paths.length?paths.length+' photo'+(paths.length>1?'s':'')+' ajoutée'+(paths.length>1?'s':'')+' à la demande.'+(bad?' '+bad+' illisible'+(bad>1?'s':'')+' (HEIC ? convertissez en JPEG).':''):'Aucune photo ajoutée'+(bad?' (format illisible : utilisez JPEG ou PNG).':'.'));
+ if(TW.show)twPaint();return paths.length}
+document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='twpickin')return;const r=(TW.rows||[]).find(x=>x.id===TW.pend);const fl=[...t.files].filter(f=>/^image\//.test(f.type));t.value='';if(r&&fl.length)await twUpload(r,fl)});
+async function mailAttTw(msgId){
+ const old=document.getElementById('twsel');if(old)old.remove();
+ const ov=document.createElement('div');ov.id='twsel';ov.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(40,25,20,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto';
+ ov.innerHTML='<div style="background:var(--sf);border-radius:14px;max-width:620px;width:100%;padding:16px"><h3 style="margin:0 0 6px">🛠️ Photos pour une demande de travaux</h3><p class="m" id="tsm">Lecture du message…</p><div id="tsb"></div></div>';
+ document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+ const msg=ov.querySelector('#tsm'),box=ov.querySelector('#tsb'),fin=t=>{box.innerHTML='<div class="bar" style="margin:8px 0 0"><button id="tsx">Fermer</button></div>';box.querySelector('#tsx').onclick=()=>ov.remove();if(t)msg.textContent=t};
+ try{if(!MC){fin(mailErr({code:'capability_disabled'}));return}
+  if(TW.rows==null)await twLoad();
+  const L=(await mailAttList(msgId)).filter(a=>/^(image\/(jpe?g|png|webp))$/i.test(a.mime||'')||/\.(jpe?g|png|webp)$/i.test(a.name||''));
+  if(!L.length){fin('Aucune photo JPEG ou PNG dans ce message (les HEIC ne sont pas lus : demandez du JPEG).');return}
+  const R=(TW.rows||[]).filter(x=>x.statut!=='traité'),mm=(M.cur&&M.cur.msgs||[]).find(x=>x.id===msgId),sa=mm?sp(mm.sender).addr.toLowerCase():'',hit=R.find(x=>x.id===TW.pend)||R.find(x=>sa&&String(x.email||'').toLowerCase()===sa);
+  if(!R.length){fin('Aucune demande de travaux en cours.');return}
+  const urls=L.map(a=>URL.createObjectURL(new Blob([a.bytes],{type:a.mime||'image/jpeg'})));
+  msg.textContent='Choisissez la demande et les photos à ajouter.';
+  box.innerHTML='<label>Demande</label><select id="tsr">'+R.map(x=>'<option value="'+esc(x.id)+'"'+(hit&&hit.id===x.id?' selected':'')+'>'+esc(((x.prenom||'')+' '+(x.nom||'')).trim()+' – '+(x.nature||'')+' – '+(x.adresse||''))+'</option>').join('')+'</select><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+L.map((a,i)=>'<label style="display:block;margin:0;width:110px"><img src="'+urls[i]+'" style="width:110px;height:110px;object-fit:cover;border-radius:8px"><input type="checkbox" data-i="'+i+'" checked style="width:auto"> <span class="m">'+esc((a.name||'').slice(0,14))+'</span></label>').join('')+'</div><div class="bar" style="justify-content:flex-end"><button id="tsx">Annuler</button><button class="p" id="tsok">Ajouter à la demande</button></div>';
+  box.querySelector('#tsx').onclick=()=>ov.remove();
+  box.querySelector('#tsok').onclick=async()=>{const r=R.find(x=>x.id===box.querySelector('#tsr').value),pick=[...box.querySelectorAll('input[data-i]:checked')].map(c=>L[+c.dataset.i]);if(!r||!pick.length)return;ov.remove();await twUpload(r,pick.map(a=>new Blob([a.bytes],{type:a.mime||'image/jpeg'})))}
+ }catch(e){fin((e&&e.code?mailErr(e):'Impossible de lire ce message.'))}}
 async function twPhoto(r){const pr=r.prenom||'',su='Votre demande de travaux – photos nécessaires',
  body='Bonjour'+(pr?' '+pr:'')+',\n\nNous avons bien reçu votre demande de travaux ('+(r.nature||'travaux')+') concernant le logement situé '+(r.adresse||'')+'.\n\nMerci d’envoyer des photos pour la prise en charge de votre dossier : sans photos, nous ne pouvons pas traiter votre demande. Vous pouvez les envoyer en réponse à ce message, ou refaire votre demande avec photos sur https://crm.yes-immobilier.com/signaler.html\n\nCordialement,\nYES Immobilier – Béthune '+YT2;
  try{await twSave(r,{statut:'refusé – manque photos'})}catch(e){toast('Statut non enregistré.')}
@@ -7620,7 +7650,7 @@ function msgCard(m,open){
  return `<div class="gmo"><div class="gmh" data-a="mailTog" data-id="${esc(m.id)}">${avatar(s.name)}<div class="gmt"><b>${esc(s.name)}</b> <span class="m">&lt;${esc(s.addr)}&gt;</span><div class="m">À : ${esc(m.to||'—')}${m.cc?' · Cc : '+esc(m.cc):''}</div></div><span class="m">${esc(fdate(m.date))}</span></div>
 ${mcChips(m)}
 ${d&&d.remote&&!M.img?`<div class="gmb">Les images distantes sont bloquées pour protéger votre vie privée. <button data-a="mailImg">Afficher les images</button></div>`:''}
-${m.att.length?`<div class="gma">${m.att.map(a=>`<span class="chip">📎 ${esc(a.name)}</span>`).join('')}<button data-a="mailAttDl" data-id="${esc(m.id)}">⬇ Télécharger</button><button data-a="mailAttPv" data-id="${esc(m.id)}">👁 Aperçu</button><button data-a="mailAtt" data-id="${esc(m.id)}">💾 Enregistrer dans un dossier…</button>${m.att.some(a=>/\.pdf$/i.test(a.name||''))?`<button data-a="mailAttImp" data-id="${esc(m.id)}" title="Lire un mandat ou un compromis et remplir le dossier">📥 Lire mandat / compromis</button>`:''}</div>`:''}
+${m.att.length?`<div class="gma">${m.att.map(a=>`<span class="chip">📎 ${esc(a.name)}</span>`).join('')}<button data-a="mailAttDl" data-id="${esc(m.id)}">⬇ Télécharger</button><button data-a="mailAttPv" data-id="${esc(m.id)}">👁 Aperçu</button><button data-a="mailAtt" data-id="${esc(m.id)}">💾 Enregistrer dans un dossier…</button>${m.att.some(a=>/\.(jpe?g|png|webp)$/i.test(a.name||''))?`<button data-a="mailAttTw" data-id="${esc(m.id)}" title="Ajouter ces photos à une demande de travaux">🛠️ Photos → demande de travaux</button>`:''}${m.att.some(a=>/\.pdf$/i.test(a.name||''))?`<button data-a="mailAttImp" data-id="${esc(m.id)}" title="Lire un mandat ou un compromis et remplir le dossier">📥 Lire mandat / compromis</button>`:''}</div>`:''}
 ${d?`<iframe class="mf" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(d.html)}" title="Contenu du message"></iframe>`:`<div class="gmp">${esc(m.text)}</div>`}
 <div class="bar" style="margin:8px 0 0">${GMW()&&(m.lab||[]).includes('DRAFT')?`<button class="p" data-a="mailDraftEd" data-id="${esc(m.id)}">✎ Modifier le brouillon</button>`:`<button data-a="mailRep" data-id="${esc(m.id)}">↩ Répondre</button>${GMW()?`<button data-a="mailRepAll" data-id="${esc(m.id)}">↩↩ Répondre à tous</button><button data-a="mailFwd" data-id="${esc(m.id)}">➡ Transférer</button>`:''}`}</div></div>`}
 function filingForm(){const fo=S.f.map(f=>`<option value="${f.id}" ${f.id===(M.fid||V.fid)?'selected':''}>${esc(f.name)}</option>`).join('');
@@ -8448,7 +8478,7 @@ document.addEventListener('click',e=>{
  else if(a==='mailRepAll')mailReplyAll(id);
  else if(a==='mailFwd')mailFwd(id);
  else if(a==='mailDraftEd')mailDraftEd(id);
- else if(a==='mailAttDl')mailAttDl(id);else if(a==='mailAttImp')mailAttImp(id);
+ else if(a==='mailAttDl')mailAttDl(id);else if(a==='mailAttImp')mailAttImp(id);else if(a==='mailAttTw')mailAttTw(id);
  else if(a==='gmConnect'){gmDo()}
 
  else if(a==='gestNew'){const f=S.f.find(x=>x.id===id);if(f){const sb=f.bid&&bBy(f.bid),o={lgest:'gest'};if(sb){['adr','adr2','surf','nbp','nbch','sdb','wc','etage','netg','lots','annee','dpe','dpev','ges','gesv','chauf','ener'].forEach(k=>{if(sb[k])o[k]=sb[k]});if(TYPESL.includes(sb.type))o.type=sb.type}else o.adr=f.bien||'';o.vids=(f.aids||[]).slice();
