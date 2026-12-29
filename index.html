@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v430</title>
+<title>YES CRM · v431</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -4551,15 +4551,17 @@ async function twLoad(){if(!window.SB){TW.err='Cette rubrique fonctionne dans le
  catch(e){TW.err=/relation|does not exist|schema cache/i.test(String(e&&e.message))?'La base n’est pas encore prête : il faut d’abord exécuter le fichier supabase-travaux.sql dans Supabase.':'Lecture impossible'+(e&&e.message?' ('+e.message+')':'')}
  TW.busy=false;twPaint()}
 function twOpen(){TW.show=true;twPaint();if(window.SB&&CAT.rows==null&&!CAT.loading)catLoad().then(()=>{if(TW.show)twPaint()}).catch(()=>{});if(TW.rows==null&&!TW.busy)twLoad()}
-function twFind(id){if(!id)return null;const b=(S.b||[]).find(x=>x.id===id);if(b)return b;const c=(CAT.rows||[]).find(x=>x.id===id);if(!c)return null;const d=c.data||{};return {id:c.id,adr:d.adr||d.titre||'',ref:d.ref||'',mode:d.mode==='l'?'l':'v',cat:1,get tw(){return (S.twc||{})[c.id]||[]},set tw(v){S.twc=S.twc||{};S.twc[c.id]=v}}}
+function twFind(id){if(!id)return null;const b=(S.b||[]).find(x=>x.id===id);if(b)return b;const c=(CAT.rows||[]).find(x=>x.id===id);if(!c)return null;const d=c.data||{};return {id:c.id,adr:d.adr||d.titre||'',ref:d.ref||'',mode:d.mode==='l'?'l':'v',cat:1,own:c.owner_id,get tw(){return (S.twc||{})[c.id]||[]},set tw(v){S.twc=S.twc||{};S.twc[c.id]=v}}}
 function twBiens(){const m=new Map();(S.b||[]).filter(b=>!b.arch).forEach(b=>m.set(b.id,b));(CAT.rows||[]).forEach(r=>{if(m.has(r.id))return;const x=twFind(r.id);if(x&&x.adr)m.set(r.id,x)});return [...m.values()].sort((x,y)=>String(x.adr||x.ref||'').localeCompare(String(y.adr||y.ref||''),'fr',{sensitivity:'base'}))}
 function twBienOf(r){return twFind((S.twl||{})[r.id])}
 const twNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function twGuess(r){const a=twNorm(r.adresse);if(!a)return null;return twBiens().find(b=>{const x=twNorm(b.adr||'');return x.length>=8&&(a.includes(x)||x.includes(a)||a.includes(x.split(' ').slice(0,3).join(' ')))})||null}
 function twSnap(r){return {id:r.id,d:r.created_at,nat:r.nature||'Demande',urg:!!r.urgent,desc:String(r.description||'').slice(0,600),nom:((r.prenom||'')+' '+(r.nom||'')).trim(),tel:r.tel||'',st:r.statut||'nouveau',ph:(r.photos||[]).length}}
+async function twPushCat(b){if(!b||!b.cat||!window.SB)return;if(!window.__ADM){toast('Seul un administrateur peut écrire dans la fiche d’un collègue : l’historique reste visible de votre côté.');return}
+ try{const x=await window.SB.rpc('admin_patch_bien',{p_owner:b.own,p_bien:b.id,p_patch:{tw:b.tw}});if(x.error)throw x.error;toast('Historique ajouté aussi dans la fiche du collègue ✓')}catch(e){toast('Fiche du collègue non mise à jour : '+((e&&e.message)||'erreur'))}}
 function twLink(r,bid){S.twl=S.twl||{};const old=twBienOf(r);if(old)old.tw=(old.tw||[]).filter(x=>x.id!==r.id);
- if(bid){const b=twFind(bid);if(b){S.twl[r.id]=bid;b.tw=(b.tw||[]).filter(x=>x.id!==r.id);b.tw.push(twSnap(r))}}else delete S.twl[r.id];save()}
-function twSync(r){const b=twBienOf(r);if(!b)return;b.tw=b.tw||[];const i=b.tw.findIndex(x=>x.id===r.id);if(i>=0)b.tw[i]=Object.assign(b.tw[i],twSnap(r));else b.tw.push(twSnap(r));save()}
+ let nb=null;if(bid){const b=twFind(bid);if(b){nb=b;S.twl[r.id]=bid;b.tw=(b.tw||[]).filter(x=>x.id!==r.id);b.tw.push(twSnap(r))}}else delete S.twl[r.id];save();if(old&&old.cat)twPushCat(old);if(nb&&nb.cat)twPushCat(nb)}
+function twSync(r){const b=twBienOf(r);if(!b)return;b.tw=b.tw||[];const i=b.tw.findIndex(x=>x.id===r.id);if(i>=0)b.tw[i]=Object.assign(b.tw[i],twSnap(r));else b.tw.push(twSnap(r));save();if(b.cat)twPushCat(b)}
 function twPaint(){let o=document.getElementById('twov');if(!TW.show){if(o)o.remove();return}
  if(!o){o=document.createElement('div');o.id='twov';o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(40,25,20,.5);overflow:auto;padding:16px 10px;display:flex;justify-content:center;align-items:flex-start';document.body.appendChild(o);
   o.addEventListener('click',twClick);o.addEventListener('change',twChange)}
