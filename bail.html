@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a4573f">
+<title>Yes Bail – YES Immobilier</title>
+<link rel="manifest" href="/bail.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#FBF6F1;--card:#fff;--ink:#2E2420;--muted:#6B5A52;--line:#E3D3C8;--accent:#A85A3A}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+.logo{display:block;width:96px;margin:0 auto 6px}
+h1{font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.5px;text-align:center;margin:6px 0}
+.lead{text-align:center;color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.drop{border:2px dashed var(--accent);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:#fff;margin-bottom:12px}
+.drop.on{background:#f6e7df}
+.m{color:var(--muted);font-size:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+.sum{display:flex;gap:10px;margin-bottom:12px}.sum div{flex:1;border:1px solid;border-radius:12px;padding:10px;text-align:center;background:#fff}
+.sum b{display:block;font-size:26px}
+.rw{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #f0e6df}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hd b{flex:1;overflow-wrap:anywhere}
+#toast{position:fixed;left:12px;right:12px;bottom:16px;background:#2E2420;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:9}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head><body><div class="wrap">
+<img class="logo" src="/yes-logo.png" alt="YES Immobilier">
+<h1>Yes Bail</h1>
+<p class="lead">Déposez un bail : l'application relève les informations et signale les incohérences.</p>
+<div class="drop" id="drop"><b>📂 Glissez les baux ici</b><div class="m">ou touchez pour choisir (PDF ou photos)</div></div>
+<input type="file" id="fin" accept="application/pdf,image/*" multiple style="display:none">
+<p class="m" id="msg"></p>
+<div id="res"></div>
+<p class="m" style="text-align:center;margin-top:22px">Les documents sont lus dans votre appareil : rien n'est envoyé ni enregistré. Lecture automatique, à vérifier avec l'original. Ne remplace pas un avis juridique.</p>
+</div><div id="toast"></div>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>{let s=String(v==null?'':v).replace(/[\s €]/g,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.').replace(/[^\d.]/g,'');const n=parseFloat(s);return isNaN(n)?0:n};
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const isoT=()=>isoD(new Date());
+const dFromIso=s=>new Date(s+'T12:00');
+const fDate=d=>{if(!d)return '';const x=dFromIso(d);return isNaN(x)?d:x.toLocaleDateString('fr-FR')};
+const DGX=[];
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',5000)}
+const BX_T={v:'Habitation vide',m:'Habitation meublée',c:'Commercial ou professionnel'},BX_W={un:1,deux:2,trois:3,six:6,neuf:9,douze:12};
+const bxN=s=>{const v=parseFloat(String(s||'').replace(/[\s\u00a0]/g,'').replace(',','.'));return isNaN(v)?0:v};
+const bxIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function bxDate(s){s=String(s||'');let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ m=s.match(/(\d{1,2})(?:er)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/i);
+ if(m){const k=m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),mo={janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12}[k];return m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
+function bxQual(t){const C=bxQual.C=bxQual.C||new Set('le la les de du des et en un une au aux est pour par sur que qui dans loyer bail locataire bailleur charges contrat location logement date durée montant ce se ne pas à'.split(' ')),w=String(t||'').toLowerCase().match(/[a-zàâçéèêëîïôûùü]{2,}/g)||[];return w.length?w.filter(x=>C.has(x)).length/w.length:0}
+function bxTitleName(t){return String(t||'').replace(/\.pdf$/i,'').replace(/\b(bail|baux|contrat|location|avenant|n°)\b/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/[_\-.]+/g,' ').replace(/\s+/g,' ').trim().replace(/\b([a-zàâçéèêëîïôûù])([a-zàâçéèêëîïôûù']*)/gi,(m,a,b)=>a.toUpperCase()+b.toLowerCase())}
+function bxRead(text,b,title){const T=String(text||'').replace(/\u00a0/g,' ');let N=T.replace(/\s+/g,' ');{const tk=N.split(' '),one=tk.filter(w=>w.length===1).length;if(tk.length>40&&one/tk.length>.35)N=N.replace(/(?<=\b\S) (?=\S\b)/g,'')}const M='(\\d{1,3}(?: \\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)\\s*(?:€|euros?|EUR)',DT='(\\d{1,2}\\s*\\/\\s*\\d{1,2}\\s*\\/\\s*\\d{4}|\\d{1,2}(?:er)?\\s+[A-Za-zéèûôÉ]+\\s+\\d{4})',
+ g=(re,i)=>{const m=N.match(re);return m?m[i||1]:''},f={};
+ f.type=/bail commercial|code de commerce|bail professionnel|local commercial/i.test(N)?'c':(/locaux vides|logement nu|lou[ée] nu|location d['’]un logement nu|non[- ]meubl|logement vide|location vide/i.test(N)?'v':(/(?:location|bail|logement|contrat)\s+(?:de\s+)?meubl/i.test(N)?'m':'v'));
+ f.loyer=String(bxN(g(new RegExp('loyer (?:mensuel )?(?:hors charges|principal|de base|initial)[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('montant (?:du|de) loyer[^0-9€]{0,70}?'+M,'i'))||g(new RegExp('loyer hc[^0-9€]{0,40}?'+M,'i'))||g(new RegExp('loyer[^0-9€]{0,80}?'+M,'i')))||'');
+ const tot=bxN(g(new RegExp('(?:loyer total mensuel|total mensuel)[\\s\\S]{0,120}?'+M,'i')));
+ f.chg=String(bxN(g(new RegExp('(?:provisions? (?:pour|sur) charges|forfait de charges|(?<!hors )charges (?:locatives|récupérables|mensuelles))[^0-9€]{0,80}?'+M,'i'))||g(new RegExp('provision mensuelle[\\s\\S]{0,300}?'+M,'i')))||(tot&&bxN(f.loyer)&&tot>bxN(f.loyer)?tot-bxN(f.loyer):'')||'');
+ f.dep=String(bxN(g(new RegExp('d[ée]p[ôo]t de garantie[\\s\\S]{0,260}?'+M,'i'))||g(/hors charges\]\s*:\s*(\d{2,4}(?:[.,]\d{2})?)/i))||'');
+ f.surf=String(bxN(g(/(?:surface habitable|superficie habitable|surface)[^0-9]{0,40}?(\d{1,4}(?:[.,]\d{1,2})?)\s*m/i))||'');
+ const dm=N.match(/dur[ée]e[^.]{0,90}?(\d+|un|deux|trois|six|neuf|douze)\s*(ans?|mois)/i);if(dm){const q=/^\d+$/.test(dm[1])?+dm[1]:(BX_W[dm[1].toLowerCase()]||0);f.dur=String(/an/i.test(dm[2])?q*12:q)}else f.dur='';{const am=N.match(/(\d+)\s*ans?\s*\W{0,8}\s*(\d+)\s*ans?\s*\[?\s*minimum/i);if(am&&am[1]!==am[2])f.dur=''}
+ const d2=N.match(new RegExp('du\\s+'+DT+'\\s+au\\s+'+DT,'i')),de=g(new RegExp('date de prise d[’\']effet[^0-9]{0,60}'+DT,'i'))||(d2?d2[1]:'')||g(new RegExp('(?:commen[cç]ant [àa] courir le|prend effet le|commence le|date d[’\']effet|date de d[ée]but)[^0-9A-Za-z]{0,40}'+DT,'i'));
+ f.deb=bxDate(String(de).replace(/\s+/g,''));if(f.deb&&f.deb<'1990-01-01')f.deb='';
+ if(d2&&f.deb){const e=bxDate(d2[2].replace(/\s+/g,''));if(e&&e>f.deb){const a=new Date(f.deb),z=new Date(e);z.setDate(z.getDate()+1);const mo=(z.getFullYear()-a.getFullYear())*12+z.getMonth()-a.getMonth();if(mo>=6&&mo<=120)f.dur=String(mo)}}
+ f.irl=/indice de r[ée]f[ée]rence des loyers|\bIRL\b|r[ée]vision (?:annuelle )?du loyer|r[ée]vis[ée]/i.test(N)?'1':'0';f.irlv=g(/(?:IRL|indice)[^0-9]{0,90}?(1\d{2}[.,]\d{2})/i);
+ f.forfait=/forfait (?:de )?charges\s*(?:de|d[’']un montant|:)\s*\d/i.test(N)?'1':'0';f.dpe=(g(/classe(?: [ée]nergie| [ée]nerg[ée]tique)?\s*[:\-]?\s*([A-G])\b/i)||g(/(?:niveau de performance du logement|diagnostic de performance [ée]nerg[ée]tique\])\s*(?:\[[^\]]*\])?\s*:\s*([A-G])\b/i)).toUpperCase();
+ f.soc=/\bSCI\b|soci[ée]t[ée]|\bSARL\b|\bSAS\b|personne morale\s*[:\]]*\s*(?:\[?x\]?|[xX☒])/.test(N)?'1':'0';
+ f.an={dpe:/\bDPE\b|diagnostic de performance/i.test(N),erp:/[ée]tat des risques|\bERP\b|risques naturels/i.test(N),edl:/[ée]tat des lieux/i.test(N),notice:/notice d[’']information/i.test(N)};
+ const nm=x=>String(x||'').replace(/\s+/g,' ').trim();
+ f.loc=nm((T.match(/(?:du ou des locataires?|locataires?)[^\n]{0,60}\n\s*([A-ZÉÈ][A-ZÉÈ'’ -]{2,}(?:\s+[A-Z][a-zéèëï-]+)*)\s*\n/)||[])[1])||nm((T.match(/\bEt\s+(?:MR|M\.|MME|MLLE|Monsieur|Madame)\s+([A-ZÉÈ'’-]+(?:\s+[A-Za-zéèëï'’-]+)?)/)||[])[1])||nm((T.match(/LOCATAIRES?[^\n]{0,20}\n?[^\n]{0,60}?\b1\.\s*([A-ZÉÈ'’-]+\s+[A-Za-zéèëï-]+)/)||[])[1])||nm((N.match(/(?:LOCATAIRES?|PRENEURS?)\s*(?:\([^)]*\))?\s*:?\s*(?:M\.|Mme|Madame|Monsieur|Mlle)\s+([A-ZÉÈ][A-Za-zÀ-ÿ’' -]{2,50}?)(?=\s+(?:n[ée]e?|demeurant|domicili|de nationalit|,|\.|$))/)||[])[1]);
+ if(!f.loc||/locataire|bailleur|facultatif/i.test(f.loc))f.loc=bxTitleName(title);
+ const adr=String(b&&b.adr||'').replace(/\b\d{5}\b.*$/,'').replace(/^\s*\d+\s*(?:bis|ter)?\s*/i,'').replace(/^(?:rue|avenue|boulevard|place|chemin|route|impasse|allée|quai|cours)\s+(?:de la |de l[’']|du |des |de |d[’'])?/i,'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ f.adrok=adr.length>=3?(N.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(adr)?'1':'0'):'';
+ return f}
+function bxLot(b,l){const i=parseInt(l.f.lot);return isNaN(i)?null:(b.lt||[])[i]||null}
+function bxChecks(b,l){const f=l.f,P=[],add=(lvl,txt,act)=>P.push({lvl,txt,act:act||''}),t=isoT(),loy=bxN(f.loyer),dep=bxN(f.dep),sf=bxN(f.surf),dur=parseInt(f.dur)||0,lot=bxLot(b,l),dpeF=String(b.dpe||'').trim().toUpperCase().charAt(0),dpeV=bxN(b.dpev);
+ if(!loy)add('warn','Loyer hors charges non trouvé dans le bail.','Renseignez-le à la main ci-dessus.');
+ if(!f.deb)add('warn','Date de prise d’effet du bail non trouvée.','Renseignez-la : elle sert à contrôler la durée, la révision et les diagnostics.');
+ if(f.adrok==='0')add('warn','L’adresse du bien ne figure pas dans le bail.','Vérifiez que ce bail concerne bien ce logement (autre lot, autre immeuble ?).');
+ if(loy&&dep){const mx=f.type==='m'?2:(f.type==='c'?99:1);if(f.type!=='c'&&dep>loy*mx+0.5)add('ko','Dépôt de garantie de '+eur(dep)+' : supérieur au maximum légal ('+mx+' mois de loyer hors charges, soit '+eur(loy*mx)+').','Le dépôt excédentaire est contestable : à rembourser ou à régulariser par avenant.');else if(dep<loy*mx*0.5&&f.type!=='c')add('info','Dépôt de garantie de '+eur(dep)+', inférieur au maximum autorisé ('+eur(loy*mx)+').','')}
+ else if(!dep&&f.type!=='c')add('info','Dépôt de garantie non trouvé dans le bail.','À renseigner si le bail le prévoit.');
+ if(dur){if(f.type==='v'&&dur>=36&&dur<72&&f.soc==='1')add('info','Le bailleur semble être une société : la durée minimale du bail est de 6 ans, sauf pour une SCI familiale (entre parents et alliés jusqu’au 4e degré).','Vérifiez la nature de la société bailleresse : une durée de '+(dur/12)+' ans est valable seulement pour une SCI familiale.');if(f.type==='v'&&dur<36)add('warn','Durée de '+dur+' mois pour une location vide : la durée minimale est de 3 ans (6 ans si le bailleur est une société).','Sauf motif légitime inscrit au bail (reprise pour habiter ou vendre), la durée est réputée portée à 3 ans.');
+  if(f.type==='m'&&dur<12&&dur!==9)add('warn','Durée de '+dur+' mois pour une location meublée : la durée minimale est de 1 an (9 mois pour un étudiant).','');
+  if(f.type==='c'&&dur<108)add('info','Bail commercial de '+dur+' mois : la durée usuelle est de 9 ans (3-6-9).','Vérifiez qu’il s’agit bien d’un bail dérogatoire ou d’une durée voulue.')}
+ if(f.deb&&dur){const e=new Date(f.deb);e.setMonth(e.getMonth()+dur);const end=bxIso(e);if(end<t)add('info','Bail arrivé à son terme le '+fDate(end)+' : en l’absence de congé, il se poursuit par tacite reconduction.','Vérifiez s’il a été renouvelé, reconduit ou s’il a fait l’objet d’un congé, et mettez à jour les informations du bien.')}
+ if(f.deb&&f.irl==='0'&&f.type!=='c'&&f.deb<bxIso(new Date(Date.now()-365*864e5)))add('warn','Aucune clause de révision du loyer (IRL) trouvée dans le bail.','Sans clause, le loyer ne peut pas être révisé : vérifiez le bail.');
+ if(f.type==='v'&&f.forfait==='1')add('warn','Le bail mentionne un forfait de charges : en location vide, les charges doivent être des provisions régularisées chaque année (le forfait n’est admis qu’en meublé et colocation).','Demandez la régularisation de la clause.');
+ if(loy&&sf>0&&f.type!=='c'){const m2=loy/sf;if(m2<3||m2>30)add('warn','Loyer de '+(Math.round(m2*10)/10).toLocaleString('fr-FR')+' €/m² : valeur inhabituelle (erreur de saisie ou de lecture ?).','Contrôlez le loyer et la surface indiqués dans le bail.')}
+ if(lot){const lv=num(lot.loyer),ls=num(lot.s);
+  if(loy&&lv&&Math.abs(loy-lv)>Math.max(1,lv*.01))add('warn','Loyer du bail ('+eur(loy)+') différent du loyer indiqué dans la fiche du bien pour « '+(lot.n||'ce lot')+' » ('+eur(lv)+').','Mettez à jour la fiche (révisions IRL ?) ou vérifiez le bail : cela change le rendement présenté aux investisseurs.');
+  if(sf&&ls&&Math.abs(sf-ls)>Math.max(1,ls*.05))add('warn','Surface du bail ('+sf.toLocaleString('fr-FR')+' m²) différente de celle de la fiche pour « '+(lot.n||'ce lot')+' » ('+ls.toLocaleString('fr-FR')+' m²).','Une surface erronée au bail peut justifier une baisse de loyer (écart de plus de 5 %) : vérifiez le mesurage.')}
+ else if(b.lt&&b.lt.length)add('info','Ce bail n’est rattaché à aucun lot de la fiche.','Choisissez le lot concerné pour comparer loyer et surface.');
+ if(f.dpe&&dpeF&&f.dpe!==dpeF)add('warn','Le bail indique une classe énergie '+f.dpe+' alors que la fiche du bien indique '+dpeF+'.','Vérifiez le DPE annexé au bail et celui de la fiche.');
+ if(dpeF==='G'&&f.deb&&f.deb>='2025-01-01'&&f.type!=='c')add('ko','Logement classé G (DPE) loué par un bail signé à compter du 1er janvier 2025 : la location des logements classés G est interdite.','Travaux de rénovation énergétique nécessaires avant toute nouvelle location ou renouvellement.');
+ else if(dpeF==='G'&&f.type!=='c')add('warn','Logement classé G : interdit à la location pour tout nouveau bail depuis le 1er janvier 2025.','Le bail en cours se poursuit, mais aucun nouveau bail ni renouvellement n’est possible sans travaux.');
+ if((dpeF==='F'||dpeF==='G')&&f.type!=='c'&&f.irl==='1')add('warn','Logement classé '+dpeF+' : le loyer est gelé (ni révision IRL, ni hausse entre deux locataires) depuis le 24 août 2022.','N’appliquez pas la révision annuelle tant que les travaux ne l’ont pas rendu à la classe E ou mieux.');
+ if(dpeF==='F'&&f.type!=='c')add('info','Logement classé F : interdit à la location pour les nouveaux baux à partir du 1er janvier 2028.','À anticiper dans le plan de travaux.');
+ if(dpeV>450&&f.deb&&f.deb>='2023-01-01'&&f.type!=='c')add('ko','Consommation d’énergie de '+dpeV+' kWh/m²/an (plus de 450) : le logement n’est pas décent pour un bail signé depuis le 1er janvier 2023.','Le locataire peut exiger des travaux : à traiter en priorité.');
+ const dg=b.dg||{};if(f.deb){const dd=(dg.dpe||{}).date;if(dd&&dd>f.deb)add('warn','Le DPE du dossier ('+fDate(dd)+') est postérieur à la prise d’effet du bail ('+fDate(f.deb)+').','Le DPE doit être remis au locataire à la signature : vérifiez qu’un DPE antérieur était bien annexé.');
+  ['elec','gaz'].forEach(k=>{const x=DGX.find(z=>z.k===k),d=(dg[k]||{}).date;if(x&&d&&d>f.deb)add('warn','Le diagnostic '+(k==='elec'?'électricité':'gaz')+' ('+fDate(d)+') est postérieur à la prise d’effet du bail ('+fDate(f.deb)+').','Il devait être annexé au bail à la signature.')})}
+ if(f.type!=='c'&&f.deb&&f.deb>='2018-01-01'){const mq=[];if(!f.an.dpe)mq.push('DPE');if(!f.an.erp)mq.push('état des risques');if(!f.an.edl)mq.push('état des lieux d’entrée');if(!f.an.notice)mq.push('notice d’information');if(mq.length)add('info','Éléments non retrouvés dans le texte du bail : '+mq.join(', ')+'.','Vérifiez qu’ils sont bien annexés au bail (la lecture automatique peut les manquer).')}
+ if(!P.some(p=>p.lvl==='ko'||p.lvl==='warn'))add('ok','Aucune incohérence détectée sur les éléments contrôlés.','');
+ return P}
+async function dlgLoadOcr(){if(window.Tesseract)return;await new Promise((ok,ko)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js';x.onload=ok;x.onerror=()=>ko(new Error('Outil de lecture des scans non chargé (connexion internet requise).'));document.head.appendChild(x)})}
+async function dlgPdfDoc(file){if(!window.pdfjsLib)throw new Error('Outil de lecture PDF non chargé : rechargez la page (connexion internet requise).');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise}
+async function dlgOcr(file){await dlgLoadOcr();const imgs=[];if(/^image\//.test(file.type))imgs.push(file);else{const pd=await dlgPdfDoc(file);for(let i=1;i<=Math.min(pd.numPages,6);i++){const pg=await pd.getPage(i),vp=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/png')))}}
+ let out='';for(let k=0;k<imgs.length;k++){toast('Lecture du scan… page '+(k+1)+'/'+imgs.length+' (peut prendre 1 min)');const r=await Tesseract.recognize(imgs[k],'fra');out+=r.data.text+'\n'}return out}
+async function dlgReadPdf(file){let out='';if(!/^image\//.test(file.type)){const pd=await dlgPdfDoc(file);for(let i=1;i<=pd.numPages;i++){const pg=await pd.getPage(i),tc=await pg.getTextContent();let ly=null;tc.items.forEach(it=>{const y=it.transform[5];if(ly!==null&&Math.abs(y-ly)>3)out+='\n';else if(out&&!/\s$/.test(out))out+=' ';out+=it.str;ly=y});out+='\n'}}
+ if(out.replace(/\s/g,'').length<150){out=await dlgOcr(file);if(out.replace(/\s/g,'').length<80)throw new Error('aucun texte reconnu (scan trop flou ?). Remplissez à la main.');dlgReadPdf.ocr=true}else dlgReadPdf.ocr=false;return out}
+const BXC={ko:['⛔','#c62828'],warn:['⚠️','#b26a00'],info:['ℹ️','#37506b'],ok:['✅','#1a7f37']};
+const B0={adr:'',lt:[],dg:{}},L=[];
+async function add(fs){fs=fs.filter(f=>/pdf|^image\//i.test(f.type)||/\.pdf$/i.test(f.name));if(!fs.length){toast('Déposez des PDF ou des photos.');return}
+ const m=document.getElementById('msg');
+ for(let i=0;i<fs.length;i++){const file=fs[i];m.textContent='Lecture '+(i+1)+'/'+fs.length+' : '+file.name+'…';
+  try{let txt='';try{txt=await dlgReadPdf(file)}catch(e){txt=''}
+   let f=txt?bxRead(txt,B0,file.name):null;
+   if(!txt||bxQual(txt)<.2||(f&&!f.loyer&&!f.deb)){m.textContent='Lecture du scan (1 à 3 minutes) : '+file.name+'…';const t2=await dlgOcr(file),f2=bxRead(t2,B0,file.name);if(f){Object.keys(f2).forEach(k=>{if(k!=='an'&&f2[k]!==''&&f2[k]!=null)f[k]=f2[k]});f.an=Object.assign({},f.an,f2.an)}else f=f2;txt=t2}
+   f.lot='';L.unshift({id:uid(),name:file.name,file,f})}
+  catch(e){toast('« '+file.name+' » : '+(e&&e.message||'lecture impossible'))}}
+ m.textContent='';paint()}
+function paint(){const r=document.getElementById('res');if(!L.length){r.innerHTML='';return}
+ const ord={ko:0,warn:1,info:2,ok:3},T=L.map(l=>({l,P:bxChecks(B0,l)})),n=k=>T.reduce((s,x)=>s+x.P.filter(p=>p.lvl===k).length,0);
+ r.innerHTML='<div class="sum">'+['ko','warn'].map(k=>'<div style="border-color:'+BXC[k][1]+';color:'+BXC[k][1]+'"><b>'+BXC[k][0]+' '+n(k)+'</b><span class="m">'+(k==='ko'?'urgent':'à vérifier')+'</span></div>').join('')+'</div>'+
+ T.map(({l,P})=>{const f=l.f,top=P.slice().sort((x,y)=>ord[x.lvl]-ord[y.lvl])[0].lvl,sum=[f.loc,BX_T[f.type],bxN(f.loyer)?eur(bxN(f.loyer))+' HC':'',bxN(f.chg)?eur(bxN(f.chg))+' charges':'',bxN(f.dep)?'dépôt '+eur(bxN(f.dep)):'',f.dur?f.dur+' mois':'',f.deb?'effet '+fDate(f.deb):''].filter(Boolean).join(' · ');
+  return '<div class="card" style="border-left:5px solid '+BXC[top][1]+'"><div class="hd"><b>📑 '+esc(l.name)+'</b><button data-k="v" data-id="'+l.id+'">👁 Ouvrir</button><button data-k="o" data-id="'+l.id+'">🔎 Relire (scan)</button><button data-k="d" data-id="'+l.id+'">✕</button></div><div class="m" style="margin:4px 0 6px">'+esc(sum||'Rien de lisible dans ce document.')+'</div>'+
+  P.slice().sort((x,y)=>ord[x.lvl]-ord[y.lvl]).map(p=>'<div class="rw"><span>'+BXC[p.lvl][0]+'</span><div><div>'+esc(p.txt)+'</div>'+(p.act?'<div class="m">→ '+esc(p.act)+'</div>':'')+'</div></div>').join('')+'</div>'}).join('');
+ r.querySelectorAll('[data-k]').forEach(bt=>bt.onclick=async()=>{const l=L.find(x=>x.id===bt.dataset.id);if(!l)return;
+  if(bt.dataset.k==='d'){L.splice(L.indexOf(l),1);paint()}
+  else if(bt.dataset.k==='v'){window.open(URL.createObjectURL(l.file),'_blank')}
+  else{try{toast('Lecture du scan (1 à 3 minutes)…');const t2=await dlgOcr(l.file);l.f=bxRead(t2,B0,l.name);l.f.lot='';paint();toast('Lecture terminée.')}catch(e){toast('Lecture impossible.')}}})}
+const drop=document.getElementById('drop'),fin=document.getElementById('fin');
+drop.onclick=()=>fin.click();fin.onchange=()=>{const fs=[...fin.files];fin.value='';add(fs)};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');add([...(e.dataTransfer.files||[])])};
+</script></body></html>

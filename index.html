@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YES CRM · v435</title>
+<title>YES CRM · v436</title>
 <style>
 :root{--bg:#f6f4f2;--sf:#fff;--tx:#1f2b4a;--mu:#5d6985;--ac:#b9735a;--on:#fff;--ac2:#f9ece6;--bd:#e3d9d3;--hd:#1f2b4a;--dn:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--sf:#1b2338;--tx:#eef1f7;--mu:#a7b1c8;--ac:#e0a28b;--on:#1f2b4a;--ac2:#2a3350;--bd:#35405e;--hd:#0f1526;--dn:#f97066;color-scheme:dark}}
@@ -908,7 +908,7 @@ function nMain(){const l=MD()==='l';return [['home','Accueil','home'],['dossiers
 function nTools(){const l=MD()==='l',adm=!!window.__ADM,A=(a,t,ic)=>({a,t,ic}),X=(t,u)=>({t,ic:'ext',href:u});
  const G=[
  {t:'Prospecter et estimer',i:[A('scMap','Secteurs','pin'),A('map','Carte','map'),A('avq','Avis de valeur rapide','eurc'),l?null:A('estim','Estimation d’immeuble','bldg'),(!l&&nfOk())?A('mdb','Marchand de biens','trend'):null,A('plH','Plans 2D','plan')]},
- {t:'Dossiers et signature',i:[A('sgH','Signer un document','pen'),l?null:A('dlg','Délégation de mandat','swap'),l?null:A('oc','Offre d’un confrère','pct'),l?null:A('ofh','Historique des offres d’achat','file'),l?null:A('dch','Demande de chiffrage Works','tools'),A('twk','Demandes de travaux','tools'),A('ybail','Yes Bail · vérifier un bail','file'),A('mail','Courriels','mail'),A('tpl','Modèles de messages','chat')]},
+ {t:'Dossiers et signature',i:[A('sgH','Signer un document','pen'),l?null:A('dlg','Délégation de mandat','swap'),l?null:A('oc','Offre d’un confrère','pct'),l?null:A('ofh','Historique des offres d’achat','file'),l?null:A('dch','Demande de chiffrage Works','tools'),A('twk','Demandes de travaux','tools'),A('mail','Courriels','mail'),A('tpl','Modèles de messages','chat')]},
  {t:'Investisseurs',i:l?[]:[A('dcDlg','Deal club investisseur','target'),A('sim','Simulateur investisseur','calc'),A('works','Pré-chiffrage Works','tools')]},
  {t:'Agence et équipe',i:[A('fm','Formation','cap'),A('meth','Notre façon de travailler','bldg'),l?A('kb','Boîtes à clés','key'):null,(!l&&!(S.set&&S.set.nocom))?A('com','Mes commissions','wallet'):null,nfOk()?A('nf','Notes de frais','receipt'):null,adm?A('team','Vue d’équipe','users'):null,adm?A('remu','Ma rémunération','wallet'):null,A('org','Organigramme','org')]},
  {t:'Liens et corbeille',i:[X('Hektor ↗',hektorUrl()),X('Modelo (FNAIM) ↗',modeloUrl()),X('Facebook ↗',socUrl('fb')),X('Instagram ↗',socUrl('ig')),A('trash','Corbeille','trash')]}];
@@ -4539,38 +4539,6 @@ function ofHist(){const old=document.getElementById('ofhov');if(old)old.remove()
  const o=document.createElement('div');o.id='ofhov';o.style.cssText='position:fixed;inset:0;background:rgba(40,25,20,.5);z-index:9999;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center';
  o.innerHTML=`<div style='background:var(--sf,#fff);border-radius:14px;max-width:820px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)'><h2 style='margin:0 0 4px'>🕘 Historique des offres d’achat</h2><p class='m' style='margin:0 0 10px'>${L.length?L.length+' offre'+(L.length>1?'s':'')+' créée'+(L.length>1?'s':'')+', tous dossiers confondus. Cliquez sur une ligne pour l’ouvrir.':'Aucune offre d’achat trouvée dans vos dossiers.'}</p>${L.map((x,i)=>`<div class='rw' data-ofi='${i}' style='cursor:pointer;gap:8px;flex-wrap:wrap;align-items:center'><span style='min-width:86px'>${esc(fDate(x.d.u)||'')}</span><span style='flex:1;min-width:200px'><b>${esc(x.f.name||x.f.bien||'Dossier')}</b><br><span class='m'>${esc(x.d.t||'Offre d’achat')}</span></span><span class='badge'>${esc(x.d.st||'Brouillon')}</span>${x.f.arch?"<span class='badge'>Archivé</span>":''}</div>`).join('')}<div class='bar' style='margin-top:10px'><button id='ofhx'>Fermer</button></div></div>`;
  document.body.appendChild(o);o.querySelector('#ofhx').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o){o.remove();return}const r=e.target.closest('[data-ofi]');if(!r)return;const x=L[+r.dataset.ofi];o.remove();V.tab='p';go(x.d.pdf?'pdf':'edit',x.f.id,x.d.id)})}
-
-/* ===== v435 : Yes Bail, vérification rapide d'un bail sans passer par la fiche ===== */
-const YB={l:[],bid:'',busy:''};
-function ybBien(){const b=YB.bid&&(S.b||[]).find(x=>x.id===YB.bid);return b||{adr:'',lt:[],dg:{}}}
-function ybOpen(){const old=document.getElementById('ybov');if(old)old.remove();
- const o=document.createElement('div');o.id='ybov';o.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(40,25,20,.55);overflow:auto;padding:16px 10px;display:flex;justify-content:center;align-items:flex-start';
- o.innerHTML='<div style="background:var(--sf,#fff);border-radius:14px;max-width:760px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📑 Yes Bail</h2><button id="ybx">Fermer</button></div><p class="m" style="margin:4px 0 10px">Déposez un ou plusieurs baux (PDF ou photos) : le CRM lit loyer, durée, dépôt de garantie, etc. et signale les incohérences. Rien n’est enregistré. Lecture automatique : à vérifier avec l’original.</p><label>Comparer à la fiche d’un bien (facultatif)</label><select id="ybb"><option value="">— Aucune : contrôle du bail seul —</option>'+(S.b||[]).filter(b=>!b.arch).map(b=>"<option value=\""+esc(b.id)+"\""+(YB.bid===b.id?' selected':'')+">"+esc(b.adr||b.titre||b.ref||'Bien')+"</option>").join('')+'</select><div id="ybd" style="border:2px dashed var(--bd,#ccc);border-radius:12px;padding:18px;text-align:center;margin:10px 0;cursor:pointer"><b>📂 Glissez les baux ici</b><div class="m">ou cliquez pour choisir les fichiers</div></div><input type="file" id="ybi" accept="application/pdf,image/*" multiple style="display:none"><p class="m" id="ybm"></p><div id="ybr"></div></div>';
- document.body.appendChild(o);const q=x=>o.querySelector(x);
- q('#ybx').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)o.remove()});
- q('#ybb').onchange=()=>{YB.bid=q('#ybb').value;const b=ybBien();YB.l.forEach(l=>{l.f.lot=YB.bid?bxAutoLot(b,l.f,{t:l.name}):''});ybPaint()};
- q('#ybd').onclick=()=>q('#ybi').click();q('#ybi').onchange=()=>{const fs=[...q('#ybi').files];q('#ybi').value='';ybAdd(fs)};
- q('#ybd').ondragover=e=>{e.preventDefault()};q('#ybd').ondrop=e=>{e.preventDefault();ybAdd([...(e.dataTransfer.files||[])])};
- ybPaint()}
-async function ybAdd(fs){fs=fs.filter(f=>/pdf|^image\//i.test(f.type)||/\.pdf$/i.test(f.name));if(!fs.length){toast('Déposez des PDF ou des photos.');return}
- for(let i=0;i<fs.length;i++){const file=fs[i],m=document.getElementById('ybm');if(m)m.textContent='Lecture '+(i+1)+'/'+fs.length+' : '+file.name+'…';
-  try{let txt='';try{txt=await dlgReadPdf(file)}catch(e){txt=''}
-   let b=ybBien(),f=txt?bxRead(txt,b,file.name):null;
-   if(!txt||bxQual(txt)<.2||(f&&!f.loyer&&!f.deb)){if(m)m.textContent='Lecture du scan par OCR (1 à 3 minutes) : '+file.name+'…';const t2=await dlgOcr(file),f2=bxRead(t2,b,file.name);if(f){Object.keys(f2).forEach(k=>{if(k!=='an'&&f2[k]!==''&&f2[k]!=null)f[k]=f2[k]});f.an=Object.assign({},f.an,f2.an)}else f=f2;txt=t2}
-   f.lot=YB.bid?bxAutoLot(b,f,{t:file.name}):'';YB.l.unshift({id:uid(),name:file.name,file,f,txt:String(txt).slice(0,15000)})}
-  catch(e){toast('« '+file.name+' » : '+(e&&e.message||'lecture impossible'))}}
- const m=document.getElementById('ybm');if(m)m.textContent='';ybPaint()}
-function ybPaint(){const r=document.querySelector('#ybr');if(!r)return;const b=ybBien();
- if(!YB.l.length){r.innerHTML='';return}
- const ord={ko:0,warn:1,info:2,ok:3},T=YB.l.map(l=>({l,P:bxChecks(b,l)}));
- const n=k=>T.reduce((s,x)=>s+x.P.filter(p=>p.lvl===k).length,0);
- r.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px">${['ko','warn'].map(k=>`<div style="flex:1;border:1px solid ${BXC[k][1]};border-radius:8px;padding:8px;text-align:center"><div style="font-size:22px;font-weight:700;color:${BXC[k][1]}">${BXC[k][0]} ${n(k)}</div><div class="m">${k==='ko'?'urgent':'à vérifier'}</div></div>`).join('')}</div>`+
- T.map(({l,P})=>{const f=l.f,top=P.slice().sort((x,y)=>ord[x.lvl]-ord[y.lvl])[0].lvl,sum=[f.loc,BX_T[f.type],bxN(f.loyer)?eur(bxN(f.loyer))+' HC':'',bxN(f.chg)?eur(bxN(f.chg))+' charges':'',bxN(f.dep)?'dépôt '+eur(bxN(f.dep)):'',f.dur?f.dur+' mois':'',f.deb?'effet '+fDate(f.deb):''].filter(Boolean).join(' · ');
- return `<div class="bsec" style="border-left:4px solid ${BXC[top][1]};margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;overflow-wrap:anywhere">📑 ${esc(l.name)}</b><button data-yb="v" data-id="${l.id}">👁 Ouvrir</button><button data-yb="o" data-id="${l.id}" title="Si le texte est mal lu">🔎 Relire (OCR)</button><button data-yb="d" data-id="${l.id}">✕</button></div><div class="m" style="margin:4px 0 6px">${esc(sum||'Rien de lisible dans ce document.')}</div>${P.slice().sort((x,y)=>ord[x.lvl]-ord[y.lvl]).map(p=>`<div class="rw" style="gap:8px;align-items:flex-start"><span>${BXC[p.lvl][0]}</span><div style="flex:1"><div>${esc(p.txt)}</div>${p.act?`<div class="m">→ ${esc(p.act)}</div>`:''}</div></div>`).join('')}</div>`}).join('');
- r.querySelectorAll('[data-yb]').forEach(bt=>bt.onclick=async()=>{const l=YB.l.find(x=>x.id===bt.dataset.id);if(!l)return;
-  if(bt.dataset.yb==='d'){YB.l=YB.l.filter(x=>x!==l);ybPaint()}
-  else if(bt.dataset.yb==='v'){pdfView(l.file,l.name,false)}
-  else if(bt.dataset.yb==='o'){try{toast('Lecture OCR (1 à 3 minutes)…');const t2=await dlgOcr(l.file),f2=bxRead(t2,ybBien(),l.name);f2.lot=l.f.lot;l.f=f2;l.txt=String(t2).slice(0,15000);ybPaint();toast('Lecture terminée.')}catch(e){toast('OCR impossible.')}}})}
 
 /* ===== v421 : demandes de travaux des locataires (formulaire signaler.html) ===== */
 const TWS=['nouveau','refusé – manque photos','en cours','attente signature','travaux validés','traité'],TW={rows:null,busy:false,err:'',urls:{}};
@@ -8869,7 +8837,7 @@ document.addEventListener('click',e=>{
  else if(a==='st'){const d=F().d.find(x=>x.id===id);d.st=STS[(STS.indexOf(d.st||'Brouillon')+1)%4];save();render()}
  else if(a==='delF'){if(V.arm!=='F'){V.arm='F';V.det=true;render()}else{const f0=F();trashPut({k:'f',f:JSON.parse(JSON.stringify(f0))});S.f=S.f.filter(x=>x.id!==V.fid);save();go('list');toast('Dossier placé dans la corbeille (récupérable '+TRASH_DAYS+' jours).')}}
  else if(a==='toggleNd'){V.nd=!V.nd;render()}
- else if(a==='sgH'){tbOv('ov:sg')||sgOpen('')}else if(a==='oc'){tbOv('ov:oc')||ocDlg('')}else if(a==='ocDlg'){ocDlg(F().id)}else if(a==='ofh'){ofHist()}else if(a==='twk'){twOpen()}else if(a==='ybail'){ybOpen()}else if(a==='bCadPick'){cadPick()}else if(a==='bCadFind'){bCadFind()}else if(a==='cadDel'){const b=bCur();if(b&&b.cadp){b.cadp.splice(+el.dataset.i,1);b.cad=cadTxt(b.cadp);save();render()}}else if(a==='cadAdd'){const b=bCur();if(b){(b.cadp=b.cadp||[]).push({idu:'',section:'',numero:'',contenance:'',commune:(b.cadp[0]||{}).commune||''});save();render()}}else if(a==='ofp'){ofpMake(F().id)}else if(a==='ofpEd'){ofpEdit(D())}else if(a==='createD'){const t=TPL[+$('#tpl').value],f=F(),d=mkDoc(t,f),g=$('#ncat').value;if(g){d.grp=g;d.cat=catTab(g)}V.tab=catTab(d.grp);save();go('edit',f.id,d.id)}
+ else if(a==='sgH'){tbOv('ov:sg')||sgOpen('')}else if(a==='oc'){tbOv('ov:oc')||ocDlg('')}else if(a==='ocDlg'){ocDlg(F().id)}else if(a==='ofh'){ofHist()}else if(a==='twk'){twOpen()}else if(a==='bCadPick'){cadPick()}else if(a==='bCadFind'){bCadFind()}else if(a==='cadDel'){const b=bCur();if(b&&b.cadp){b.cadp.splice(+el.dataset.i,1);b.cad=cadTxt(b.cadp);save();render()}}else if(a==='cadAdd'){const b=bCur();if(b){(b.cadp=b.cadp||[]).push({idu:'',section:'',numero:'',contenance:'',commune:(b.cadp[0]||{}).commune||''});save();render()}}else if(a==='ofp'){ofpMake(F().id)}else if(a==='ofpEd'){ofpEdit(D())}else if(a==='createD'){const t=TPL[+$('#tpl').value],f=F(),d=mkDoc(t,f),g=$('#ncat').value;if(g){d.grp=g;d.cat=catTab(g)}V.tab=catTab(d.grp);save();go('edit',f.id,d.id)}
  else if(a==='openD'){const dd=F().d.find(x=>x.id===id);go(dd.pdf?'pdf':'edit',V.fid,id)}
  else if(a==='openDD'){const ff=FF(el.dataset.fid),dd=ff.d.find(x=>x.id===id);go(dd.pdf?'pdf':'edit',ff.id,id)}
  else if(a==='pdfSel'||a==='docxSel')exportDocs(F().d.filter(d=>V.sel.has(d.id)),a==='pdfSel'?'pdf':'docx');
